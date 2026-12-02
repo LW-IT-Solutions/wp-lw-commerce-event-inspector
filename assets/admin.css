@@ -606,3 +606,9 @@ mark.cevi-hit { padding: 0 1px; border-radius: 2px; background: #fcf0a8; color: 
 	.cevi-ring-seg,
 	.cevi-day-bar { transition: none; }
 }
+
+/* 0.3.2: the ring uses the same hatching as the legend; date and time do not break before am/pm. */
+.cevi-ring-missing { stroke: url(#cevi-ring-hatch) var(--cevi-missing); }
+.cevi-hatch-a { fill: var(--cevi-missing); }
+.cevi-hatch-b { fill: #e07b7c; }
+.cevi-nowrap { white-space: nowrap; }

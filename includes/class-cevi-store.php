@@ -389,10 +389,10 @@ class CEVI_Store {
 		switch ( $code ) {
 			case 'status_failed':
 				/* translators: %s: order status. */
-				return sprintf( __( 'purchase was pushed although the order status is "%s"; the payment did not go through.', 'commerce-event-inspector' ), wc_get_order_status_name( $d[0] ) );
+				return sprintf( __( 'The purchase event was pushed although the order status is "%s"; the payment did not go through.', 'commerce-event-inspector' ), wc_get_order_status_name( $d[0] ) );
 			case 'status_pending':
 				/* translators: %s: order status. */
-				return sprintf( __( 'purchase was pushed while the order status was "%s"; the payment was not confirmed yet.', 'commerce-event-inspector' ), wc_get_order_status_name( $d[0] ) );
+				return sprintf( __( 'The purchase event was pushed while the order status was "%s"; the payment was not confirmed yet.', 'commerce-event-inspector' ), wc_get_order_status_name( $d[0] ) );
 			case 'no_purchase_unpaid':
 				/* translators: %s: order status. */
 				return sprintf( __( 'No purchase was pushed while the order status was "%s". That is right for an order without a completed payment.', 'commerce-event-inspector' ), wc_get_order_status_name( $d[0] ) );
@@ -402,40 +402,40 @@ class CEVI_Store {
 			case 'legacy':
 				return __( 'The event uses the older Universal Analytics format (ecommerce.purchase.actionField); GA4 expects transaction_id, value, currency and items.', 'commerce-event-inspector' );
 			case 'no_transaction':
-				return __( 'transaction_id is missing.', 'commerce-event-inspector' );
+				return __( 'The transaction_id parameter is missing.', 'commerce-event-inspector' );
 			case 'transaction':
 				/* translators: %s: transaction ID. */
-				return sprintf( __( 'transaction_id %s matches the order.', 'commerce-event-inspector' ), $d[0] );
+				return sprintf( __( 'The transaction_id %s matches the order.', 'commerce-event-inspector' ), $d[0] );
 			case 'transaction_other':
 				/* translators: 1: transaction ID in the event, 2: order number. */
-				return sprintf( __( 'transaction_id %1$s does not match the order number %2$s.', 'commerce-event-inspector' ), $d[0], $d[1] );
+				return sprintf( __( 'The transaction_id %1$s does not match the order number %2$s.', 'commerce-event-inspector' ), $d[0], $d[1] );
 			case 'no_currency':
-				return __( 'currency is missing; GA4 needs it together with value.', 'commerce-event-inspector' );
+				return __( 'The currency parameter is missing; GA4 needs it together with value.', 'commerce-event-inspector' );
 			case 'currency_other':
 				/* translators: 1: currency in the event, 2: order currency. */
 				return sprintf( __( 'Currency %1$s, the order is in %2$s.', 'commerce-event-inspector' ), $d[0], $d[1] );
 			case 'value_text':
 				/* translators: %s: value as sent. */
-				return sprintf( __( 'value "%s" is text, not a number; GA4 expects a number with a decimal point, such as 143.70.', 'commerce-event-inspector' ), $d[0] );
+				return sprintf( __( 'The value "%s" is text, not a number; GA4 expects a number with a decimal point, such as 143.70.', 'commerce-event-inspector' ), $d[0] );
 			case 'no_value':
-				return __( 'value is missing or not a number.', 'commerce-event-inspector' );
+				return __( 'The value parameter is missing or not a number.', 'commerce-event-inspector' );
 			case 'value_total':
 				/* translators: %s: amount. */
-				return sprintf( __( 'value %s equals the order total including tax and shipping.', 'commerce-event-inspector' ), $money( $d[0] ) );
+				return sprintf( __( 'The value %s equals the order total including tax and shipping.', 'commerce-event-inspector' ), $money( $d[0] ) );
 			case 'value_no_shipping':
 				/* translators: %s: amount. */
-				return sprintf( __( 'value %s equals the order total including tax, without shipping.', 'commerce-event-inspector' ), $money( $d[0] ) );
+				return sprintf( __( 'The value %s equals the order total including tax, without shipping.', 'commerce-event-inspector' ), $money( $d[0] ) );
 			case 'value_net':
 				/* translators: %s: amount. */
-				return sprintf( __( 'value %s equals the order total without tax, including shipping.', 'commerce-event-inspector' ), $money( $d[0] ) );
+				return sprintf( __( 'The value %s equals the order total without tax, including shipping.', 'commerce-event-inspector' ), $money( $d[0] ) );
 			case 'value_net_no_shipping':
 				/* translators: %s: amount. */
-				return sprintf( __( 'value %s equals the order total without tax and shipping.', 'commerce-event-inspector' ), $money( $d[0] ) );
+				return sprintf( __( 'The value %s equals the order total without tax and shipping.', 'commerce-event-inspector' ), $money( $d[0] ) );
 			case 'value_other':
 				/* translators: 1: value in the event, 2: order total. */
-				return sprintf( __( 'value %1$s matches no reading of the order total %2$s (with or without tax and shipping).', 'commerce-event-inspector' ), $money( $d[0] ), $money( $d[1] ) );
+				return sprintf( __( 'The value %1$s matches no reading of the order total %2$s (with or without tax and shipping).', 'commerce-event-inspector' ), $money( $d[0] ), $money( $d[1] ) );
 			case 'no_items':
-				return __( 'items is missing or empty.', 'commerce-event-inspector' );
+				return __( 'The items parameter is missing or empty.', 'commerce-event-inspector' );
 			case 'item_unknown':
 				/* translators: %s: item ID or name. */
 				return sprintf( __( 'Item %s is not in the order (item_id matches no SKU, product ID or variation ID).', 'commerce-event-inspector' ), $d[0] );
@@ -470,7 +470,7 @@ class CEVI_Store {
 					: sprintf( __( 'The order confirmation page was viewed, but no purchase event was pushed (only: %s).', 'commerce-event-inspector' ), $d[0] );
 			case 'duplicate':
 				/* translators: %d: number of purchase events. */
-				return sprintf( __( 'purchase was pushed %d times on one page view; reports may count the order more than once.', 'commerce-event-inspector' ), $d[0] );
+				return sprintf( __( 'The purchase event was pushed %d times on one page view; reports may count the order more than once.', 'commerce-event-inspector' ), $d[0] );
 			default:
 				/* translators: %d: number of further views. */
 				return sprintf( _n( 'A later view of the confirmation page pushed purchase again (%d time).', 'Later views of the confirmation page pushed purchase again (%d times).', $d[0], 'commerce-event-inspector' ), $d[0] );

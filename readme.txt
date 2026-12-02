@@ -4,7 +4,7 @@ Tags: woocommerce, google analytics, ga4, ecommerce tracking, datalayer
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,12 @@ orders created in the admin or by payment providers that do not return the custo
 2. The inspector panel on an order confirmation page: the purchase event compared with the order, item by item.
 
 == Changelog ==
+
+= 0.3.2 =
+* Report: in the status ring, "Without purchase event" is hatched like in the legend and the bars of each day.
+* Report: date and time of an order and of the recording start no longer break between the time and "am"/"pm".
+* Checks start with a capital letter and keep the parameter name as it is, for example "The transaction_id 1234 matches the order."
+* Inspector panel: on a product without variations it says "Compared with this product."
 
 = 0.3.1 =
 * Report: the explanation under "Purchase value compared with the order total" is a complete sentence.

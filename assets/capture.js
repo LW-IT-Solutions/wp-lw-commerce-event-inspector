@@ -366,7 +366,9 @@
         const body = el('div', 'cevi-body');
         body.id = 'cevi-panel-body';
         bar.setAttribute('aria-controls', body.id);
-        body.appendChild(el('p', 'cevi-hint', C.context ? T.context[C.context.type] : T.noContext));
+        // A product without variations has one entry; the text then does not mention variations.
+        const kind = C.context && C.context.type === 'product' && (C.context.items || []).length < 2 ? 'single' : (C.context ? C.context.type : '');
+        body.appendChild(el('p', 'cevi-hint', C.context ? T.context[kind] : T.noContext));
         listEl = el('ol', 'cevi-list');
         body.appendChild(listEl);
         body.appendChild(el('p', 'cevi-none', T.none));

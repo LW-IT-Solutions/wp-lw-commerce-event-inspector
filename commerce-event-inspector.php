@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Commerce Event Inspector
  * Description: Checks the GA4 e-commerce events your WooCommerce shop pushes against the real orders, cart and products: missing or duplicate purchase events, wrong transaction IDs, values, currencies and items.
- * Version: 0.3.1
+ * Version: 0.3.2
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 define( 'CEVI_FILE', __FILE__ );
-define( 'CEVI_VERSION', '0.3.1' );
+define( 'CEVI_VERSION', '0.3.2' );
 require_once __DIR__ . '/includes/class-cevi-context.php';
 require_once __DIR__ . '/includes/class-cevi-store.php';
 
@@ -130,18 +130,19 @@ function cevi_script_texts() {
 		'noContext'        => __( 'Checked against the GA4 rules only; this page has no product, cart or order to compare with.', 'commerce-event-inspector' ),
 		'context'          => array(
 			'product' => __( 'Compared with this product and its variations.', 'commerce-event-inspector' ),
+			'single'  => __( 'Compared with this product.', 'commerce-event-inspector' ),
 			'cart'    => __( 'Compared with the current cart.', 'commerce-event-inspector' ),
 			'order'   => __( 'Compared with this order.', 'commerce-event-inspector' ),
 		),
 		'legacy'           => __( 'Older Universal Analytics format; GA4 expects transaction_id, value, currency and items.', 'commerce-event-inspector' ),
-		'noTransaction'    => __( 'transaction_id is missing.', 'commerce-event-inspector' ),
-		'valueNotNumber'   => __( 'value is not a number.', 'commerce-event-inspector' ),
+		'noTransaction'    => __( 'The transaction_id parameter is missing.', 'commerce-event-inspector' ),
+		'valueNotNumber'   => __( 'The value parameter is not a number.', 'commerce-event-inspector' ),
 		/* translators: %s: value as sent. */
-		'valueText'        => __( 'value "%s" is text, not a number; GA4 expects a number with a decimal point, such as 143.70.', 'commerce-event-inspector' ),
-		'noCurrency'       => __( 'currency is missing; GA4 needs it together with value.', 'commerce-event-inspector' ),
+		'valueText'        => __( 'The value "%s" is text, not a number; GA4 expects a number with a decimal point, such as 143.70.', 'commerce-event-inspector' ),
+		'noCurrency'       => __( 'The currency parameter is missing; GA4 needs it together with value.', 'commerce-event-inspector' ),
 		/* translators: 1: currency in the event, 2: shop currency. */
 		'otherCurrency'    => __( 'Currency %1$s, the shop uses %2$s.', 'commerce-event-inspector' ),
-		'noItems'          => __( 'items is missing or empty.', 'commerce-event-inspector' ),
+		'noItems'          => __( 'The items parameter is missing or empty.', 'commerce-event-inspector' ),
 		'itemNoId'         => __( 'An item has neither item_id nor item_name.', 'commerce-event-inspector' ),
 		/* translators: 1: item, 2: quantity. */
 		'badQty'           => __( 'Item %1$s: quantity %2$s is not a whole number above zero.', 'commerce-event-inspector' ),
@@ -162,9 +163,9 @@ function cevi_script_texts() {
 		/* translators: %s: product name. */
 		'itemMissing'      => __( '%s is missing in the event.', 'commerce-event-inspector' ),
 		/* translators: 1: value, 2: which total it equals. */
-		'valueMatch'       => __( 'value %1$s equals %2$s.', 'commerce-event-inspector' ),
+		'valueMatch'       => __( 'The value %1$s equals %2$s.', 'commerce-event-inspector' ),
 		/* translators: 1: value, 2: total. */
-		'valueNoMatch'     => __( 'value %1$s matches no reading of the total %2$s.', 'commerce-event-inspector' ),
+		'valueNoMatch'     => __( 'The value %1$s matches no reading of the total %2$s.', 'commerce-event-inspector' ),
 		'values'           => array(
 			'total'           => __( 'the total including tax and shipping', 'commerce-event-inspector' ),
 			'no_shipping'     => __( 'the total including tax, without shipping', 'commerce-event-inspector' ),
@@ -172,11 +173,11 @@ function cevi_script_texts() {
 			'net_no_shipping' => __( 'the total without tax and shipping', 'commerce-event-inspector' ),
 		),
 		/* translators: %s: transaction ID. */
-		'transactionOk'    => __( 'transaction_id %s matches the order.', 'commerce-event-inspector' ),
+		'transactionOk'    => __( 'The transaction_id %s matches the order.', 'commerce-event-inspector' ),
 		/* translators: 1: transaction ID, 2: order number. */
-		'transactionOther' => __( 'transaction_id %1$s does not match the order number %2$s.', 'commerce-event-inspector' ),
+		'transactionOther' => __( 'The transaction_id %1$s does not match the order number %2$s.', 'commerce-event-inspector' ),
 		/* translators: %s: number of purchase events. */
-		'duplicate'        => __( 'purchase pushed %s times on this page.', 'commerce-event-inspector' ),
+		'duplicate'        => __( 'The purchase event was pushed %s times on this page.', 'commerce-event-inspector' ),
 		'allOk'            => __( 'No problem found.', 'commerce-event-inspector' ),
 		/* translators: %s: path of the previous page. */
 		'previous'         => __( 'Previous page in this tab: %s', 'commerce-event-inspector' ),
@@ -365,6 +366,16 @@ function cevi_print_gap( $gap, $order, $scale ) {
 }
 
 /**
+ * Date and time of a timestamp as escaped HTML; the time never breaks before "am" or "pm".
+ *
+ * @param int $timestamp Unix timestamp.
+ * @return string
+ */
+function cevi_when( $timestamp ) {
+	return '<span class="cevi-nowrap">' . esc_html( wp_date( get_option( 'date_format' ), $timestamp ) ) . '</span> <span class="cevi-nowrap">' . esc_html( wp_date( get_option( 'time_format' ), $timestamp ) ) . '</span>';
+}
+
+/**
  * Status ring: one arc per result, the share of matching orders in the middle.
  * Without JavaScript it is a picture with a text alternative; the script makes the arcs filter buttons.
  *
@@ -379,6 +390,8 @@ function cevi_print_ring( $count, $labels, $total ) {
 	$ok     = $total ? (int) round( $count['ok'] / $total * 100 ) : 0;
 	echo '<figure class="cevi-ring">';
 	echo '<svg viewBox="0 0 42 42" class="cevi-ring-svg" role="img" aria-label="' . esc_attr( $share ) . '" focusable="false">';
+	// Same hatching for "without purchase event" as in the legend and the bars of each day.
+	echo '<defs><pattern id="cevi-ring-hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="cevi-hatch-b" width="2.2" height="2.2"></rect><rect class="cevi-hatch-a" width="1.1" height="2.2"></rect></pattern></defs>';
 	echo '<circle class="cevi-ring-bg" cx="21" cy="21" r="15.9155" fill="none" stroke-width="5"></circle>';
 	foreach ( $labels as $key => $label ) {
 		if ( ! $count[ $key ] ) {
@@ -656,13 +669,14 @@ function cevi_admin_page() {
 				<h2 class="cevi-card-title"><span class="dashicons dashicons-chart-pie" aria-hidden="true"></span><?php esc_html_e( 'Orders', 'commerce-event-inspector' ); ?></h2>
 				<p class="cevi-summary">
 					<?php
-					echo esc_html(
+					echo wp_kses(
 						sprintf(
 							/* translators: 1: date, 2: number of orders. */
-							_n( '%2$d order placed since %1$s or with stored observations.', '%2$d orders placed since %1$s or with stored observations.', $total, 'commerce-event-inspector' ),
-							wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $settings['since'] ),
+							esc_html( _n( '%2$d order placed since %1$s or with stored observations.', '%2$d orders placed since %1$s or with stored observations.', $total, 'commerce-event-inspector' ) ),
+							cevi_when( $settings['since'] ),
 							$total
-						)
+						),
+						array( 'span' => array( 'class' => true ) )
 					);
 					?>
 				</p>
@@ -771,7 +785,7 @@ function cevi_admin_page() {
 								<tr data-status="<?php echo esc_attr( $verdict['status'] ); ?>" data-day="<?php echo esc_attr( $row[3] ); ?>">
 									<td data-label="<?php esc_attr_e( 'Order', 'commerce-event-inspector' ); ?>">
 										<a class="cevi-order" href="<?php echo esc_url( $order->get_edit_order_url() ); ?>">#<?php echo esc_html( $order->get_order_number() ); ?></a><br>
-										<span class="cevi-muted"><?php echo esc_html( $order->get_date_created() ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $order->get_date_created()->getTimestamp() ) : '' ); ?></span>
+										<span class="cevi-muted"><?php echo $order->get_date_created() ? wp_kses( cevi_when( $order->get_date_created()->getTimestamp() ), array( 'span' => array( 'class' => true ) ) ) : ''; ?></span>
 									</td>
 									<td data-label="<?php esc_attr_e( 'Total', 'commerce-event-inspector' ); ?>"><?php echo wp_kses_post( wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) ) ); ?></td>
 									<td data-label="<?php esc_attr_e( 'Result', 'commerce-event-inspector' ); ?>"><?php cevi_print_badge( $verdict['status'] ); ?></td>
