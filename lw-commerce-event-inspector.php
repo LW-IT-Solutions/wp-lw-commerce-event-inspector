@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Commerce Event Inspector
+ * Plugin Name: LW Commerce Event Inspector
  * Description: Checks the GA4 e-commerce events your WooCommerce shop pushes against the real orders, cart and products: missing or duplicate purchase events, wrong transaction IDs, values, currencies and items.
- * Version: 0.3.2
+ * Version: 0.4.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -10,7 +10,7 @@
  * Author URI: https://www.lukaswojcik.com/
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: commerce-event-inspector
+ * Text Domain: lw-commerce-event-inspector
  * WC requires at least: 8.0
  * WC tested up to: 11.1
  *
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 define( 'CEVI_FILE', __FILE__ );
-define( 'CEVI_VERSION', '0.3.2' );
+define( 'CEVI_VERSION', '0.4.0' );
 require_once __DIR__ . '/includes/class-cevi-context.php';
 require_once __DIR__ . '/includes/class-cevi-store.php';
 
@@ -125,68 +125,68 @@ function cevi_localize() {
  */
 function cevi_script_texts() {
 	return array(
-		'title'            => __( 'Event Inspector', 'commerce-event-inspector' ),
-		'none'             => __( 'No GA4 e-commerce event on this page yet. Events from clicks appear when they happen.', 'commerce-event-inspector' ),
-		'noContext'        => __( 'Checked against the GA4 rules only; this page has no product, cart or order to compare with.', 'commerce-event-inspector' ),
+		'title'            => __( 'Event Inspector', 'lw-commerce-event-inspector' ),
+		'none'             => __( 'No GA4 e-commerce event on this page yet. Events from clicks appear when they happen.', 'lw-commerce-event-inspector' ),
+		'noContext'        => __( 'Checked against the GA4 rules only; this page has no product, cart or order to compare with.', 'lw-commerce-event-inspector' ),
 		'context'          => array(
-			'product' => __( 'Compared with this product and its variations.', 'commerce-event-inspector' ),
-			'single'  => __( 'Compared with this product.', 'commerce-event-inspector' ),
-			'cart'    => __( 'Compared with the current cart.', 'commerce-event-inspector' ),
-			'order'   => __( 'Compared with this order.', 'commerce-event-inspector' ),
+			'product' => __( 'Compared with this product and its variations.', 'lw-commerce-event-inspector' ),
+			'single'  => __( 'Compared with this product.', 'lw-commerce-event-inspector' ),
+			'cart'    => __( 'Compared with the current cart.', 'lw-commerce-event-inspector' ),
+			'order'   => __( 'Compared with this order.', 'lw-commerce-event-inspector' ),
 		),
-		'legacy'           => __( 'Older Universal Analytics format; GA4 expects transaction_id, value, currency and items.', 'commerce-event-inspector' ),
-		'noTransaction'    => __( 'The transaction_id parameter is missing.', 'commerce-event-inspector' ),
-		'valueNotNumber'   => __( 'The value parameter is not a number.', 'commerce-event-inspector' ),
+		'legacy'           => __( 'Older Universal Analytics format; GA4 expects transaction_id, value, currency and items.', 'lw-commerce-event-inspector' ),
+		'noTransaction'    => __( 'The transaction_id parameter is missing.', 'lw-commerce-event-inspector' ),
+		'valueNotNumber'   => __( 'The value parameter is not a number.', 'lw-commerce-event-inspector' ),
 		/* translators: %s: value as sent. */
-		'valueText'        => __( 'The value "%s" is text, not a number; GA4 expects a number with a decimal point, such as 143.70.', 'commerce-event-inspector' ),
-		'noCurrency'       => __( 'The currency parameter is missing; GA4 needs it together with value.', 'commerce-event-inspector' ),
+		'valueText'        => __( 'The value "%s" is text, not a number; GA4 expects a number with a decimal point, such as 143.70.', 'lw-commerce-event-inspector' ),
+		'noCurrency'       => __( 'The currency parameter is missing; GA4 needs it together with value.', 'lw-commerce-event-inspector' ),
 		/* translators: 1: currency in the event, 2: shop currency. */
-		'otherCurrency'    => __( 'Currency %1$s, the shop uses %2$s.', 'commerce-event-inspector' ),
-		'noItems'          => __( 'The items parameter is missing or empty.', 'commerce-event-inspector' ),
-		'itemNoId'         => __( 'An item has neither item_id nor item_name.', 'commerce-event-inspector' ),
+		'otherCurrency'    => __( 'Currency %1$s, the shop uses %2$s.', 'lw-commerce-event-inspector' ),
+		'noItems'          => __( 'The items parameter is missing or empty.', 'lw-commerce-event-inspector' ),
+		'itemNoId'         => __( 'An item has neither item_id nor item_name.', 'lw-commerce-event-inspector' ),
 		/* translators: 1: item, 2: quantity. */
-		'badQty'           => __( 'Item %1$s: quantity %2$s is not a whole number above zero.', 'commerce-event-inspector' ),
+		'badQty'           => __( 'Item %1$s: quantity %2$s is not a whole number above zero.', 'lw-commerce-event-inspector' ),
 		/* translators: %s: item ID or name. */
-		'itemUnknown'      => __( 'Item %s does not match this product, cart or order (no SKU, product ID or variation ID).', 'commerce-event-inspector' ),
+		'itemUnknown'      => __( 'Item %s does not match this product, cart or order (no SKU, product ID or variation ID).', 'lw-commerce-event-inspector' ),
 		/* translators: 1: item, 2: quantity in the event, 3: quantity in the shop. */
-		'itemQty'          => __( 'Item %1$s: quantity %2$s, the shop has %3$s.', 'commerce-event-inspector' ),
+		'itemQty'          => __( 'Item %1$s: quantity %2$s, the shop has %3$s.', 'lw-commerce-event-inspector' ),
 		/* translators: %s: item. */
-		'itemNoPrice'      => __( 'Item %s has no price.', 'commerce-event-inspector' ),
+		'itemNoPrice'      => __( 'Item %s has no price.', 'lw-commerce-event-inspector' ),
 		/* translators: 1: item, 2: price. */
-		'itemGross'        => __( 'Item %1$s: price %2$s with tax.', 'commerce-event-inspector' ),
+		'itemGross'        => __( 'Item %1$s: price %2$s with tax.', 'lw-commerce-event-inspector' ),
 		/* translators: 1: item, 2: price. */
-		'itemNet'          => __( 'Item %1$s: price %2$s without tax.', 'commerce-event-inspector' ),
+		'itemNet'          => __( 'Item %1$s: price %2$s without tax.', 'lw-commerce-event-inspector' ),
 		/* translators: 1: item, 2: price. */
-		'itemFull'         => __( 'Item %1$s: price %2$s before discount.', 'commerce-event-inspector' ),
+		'itemFull'         => __( 'Item %1$s: price %2$s before discount.', 'lw-commerce-event-inspector' ),
 		/* translators: 1: item, 2: price in the event, 3: price with tax, 4: price without tax. */
-		'itemPrice'        => __( 'Item %1$s: price %2$s, the shop has %3$s with tax or %4$s without.', 'commerce-event-inspector' ),
+		'itemPrice'        => __( 'Item %1$s: price %2$s, the shop has %3$s with tax or %4$s without.', 'lw-commerce-event-inspector' ),
 		/* translators: %s: product name. */
-		'itemMissing'      => __( '%s is missing in the event.', 'commerce-event-inspector' ),
+		'itemMissing'      => __( '%s is missing in the event.', 'lw-commerce-event-inspector' ),
 		/* translators: 1: value, 2: which total it equals. */
-		'valueMatch'       => __( 'The value %1$s equals %2$s.', 'commerce-event-inspector' ),
+		'valueMatch'       => __( 'The value %1$s equals %2$s.', 'lw-commerce-event-inspector' ),
 		/* translators: 1: value, 2: total. */
-		'valueNoMatch'     => __( 'The value %1$s matches no reading of the total %2$s.', 'commerce-event-inspector' ),
+		'valueNoMatch'     => __( 'The value %1$s matches no reading of the total %2$s.', 'lw-commerce-event-inspector' ),
 		'values'           => array(
-			'total'           => __( 'the total including tax and shipping', 'commerce-event-inspector' ),
-			'no_shipping'     => __( 'the total including tax, without shipping', 'commerce-event-inspector' ),
-			'net'             => __( 'the total without tax, including shipping', 'commerce-event-inspector' ),
-			'net_no_shipping' => __( 'the total without tax and shipping', 'commerce-event-inspector' ),
+			'total'           => __( 'the total including tax and shipping', 'lw-commerce-event-inspector' ),
+			'no_shipping'     => __( 'the total including tax, without shipping', 'lw-commerce-event-inspector' ),
+			'net'             => __( 'the total without tax, including shipping', 'lw-commerce-event-inspector' ),
+			'net_no_shipping' => __( 'the total without tax and shipping', 'lw-commerce-event-inspector' ),
 		),
 		/* translators: %s: transaction ID. */
-		'transactionOk'    => __( 'The transaction_id %s matches the order.', 'commerce-event-inspector' ),
+		'transactionOk'    => __( 'The transaction_id %s matches the order.', 'lw-commerce-event-inspector' ),
 		/* translators: 1: transaction ID, 2: order number. */
-		'transactionOther' => __( 'The transaction_id %1$s does not match the order number %2$s.', 'commerce-event-inspector' ),
+		'transactionOther' => __( 'The transaction_id %1$s does not match the order number %2$s.', 'lw-commerce-event-inspector' ),
 		/* translators: %s: number of purchase events. */
-		'duplicate'        => __( 'The purchase event was pushed %s times on this page.', 'commerce-event-inspector' ),
-		'allOk'            => __( 'No problem found.', 'commerce-event-inspector' ),
+		'duplicate'        => __( 'The purchase event was pushed %s times on this page.', 'lw-commerce-event-inspector' ),
+		'allOk'            => __( 'No problem found.', 'lw-commerce-event-inspector' ),
 		/* translators: %s: path of the previous page. */
-		'previous'         => __( 'Previous page in this tab: %s', 'commerce-event-inspector' ),
+		'previous'         => __( 'Previous page in this tab: %s', 'lw-commerce-event-inspector' ),
 	);
 }
 
 /** Register the report under WooCommerce. */
 function cevi_admin_menu() {
-	add_submenu_page( 'woocommerce', __( 'Commerce Event Inspector', 'commerce-event-inspector' ), __( 'Event Inspector', 'commerce-event-inspector' ), 'manage_woocommerce', 'commerce-event-inspector', 'cevi_admin_page' );
+	add_submenu_page( 'woocommerce', __( 'LW Commerce Event Inspector', 'lw-commerce-event-inspector' ), __( 'Event Inspector', 'lw-commerce-event-inspector' ), 'manage_woocommerce', 'lw-commerce-event-inspector', 'cevi_admin_page' );
 }
 
 /**
@@ -196,25 +196,25 @@ function cevi_admin_menu() {
  */
 function cevi_admin_assets( $hook ) {
 	$screen = get_current_screen();
-	if ( 'woocommerce_page_commerce-event-inspector' === $hook || ( $screen && in_array( $screen->id, array( 'shop_order', 'woocommerce_page_wc-orders' ), true ) ) ) {
+	if ( 'woocommerce_page_lw-commerce-event-inspector' === $hook || ( $screen && in_array( $screen->id, array( 'shop_order', 'woocommerce_page_wc-orders' ), true ) ) ) {
 		wp_enqueue_style( 'cevi-admin', plugins_url( 'assets/admin.css', CEVI_FILE ), array( 'dashicons' ), CEVI_VERSION );
 	}
-	if ( 'woocommerce_page_commerce-event-inspector' === $hook ) {
+	if ( 'woocommerce_page_lw-commerce-event-inspector' === $hook ) {
 		wp_enqueue_script( 'cevi-admin', plugins_url( 'assets/admin.js', CEVI_FILE ), array(), CEVI_VERSION, true );
 		wp_localize_script(
 			'cevi-admin',
 			'CEVI_ADMIN',
 			array(
 				/* translators: 1: number of orders shown, 2: number of all orders. */
-				'shown'    => __( '%1$d of %2$d orders shown.', 'commerce-event-inspector' ),
+				'shown'    => __( '%1$d of %2$d orders shown.', 'lw-commerce-event-inspector' ),
 				/* translators: %s: active filters, separated by commas. */
-				'filter'   => __( 'Filter: %s', 'commerce-event-inspector' ),
+				'filter'   => __( 'Filter: %s', 'lw-commerce-event-inspector' ),
 				/* translators: %s: search text. */
-				'search'   => __( 'Search "%s"', 'commerce-event-inspector' ),
-				'none'     => __( 'No order matches the search and filters.', 'commerce-event-inspector' ),
-				'copied'   => __( 'Copied to the clipboard.', 'commerce-event-inspector' ),
-				'copyNone' => __( 'No order with a problem or note to copy.', 'commerce-event-inspector' ),
-				'copyFail' => __( 'Copying was not possible. The text is selected below and can be copied with Ctrl+C.', 'commerce-event-inspector' ),
+				'search'   => __( 'Search "%s"', 'lw-commerce-event-inspector' ),
+				'none'     => __( 'No order matches the search and filters.', 'lw-commerce-event-inspector' ),
+				'copied'   => __( 'Copied to the clipboard.', 'lw-commerce-event-inspector' ),
+				'copyNone' => __( 'No order with a problem or note to copy.', 'lw-commerce-event-inspector' ),
+				'copyFail' => __( 'Copying was not possible. The text is selected below and can be copied with Ctrl+C.', 'lw-commerce-event-inspector' ),
 			)
 		);
 	}
@@ -229,15 +229,15 @@ function cevi_admin_assets( $hook ) {
 function cevi_status_label( $status ) {
 	switch ( $status ) {
 		case 'ok':
-			return __( 'Matches the order', 'commerce-event-inspector' );
+			return __( 'Matches the order', 'lw-commerce-event-inspector' );
 		case 'warn':
-			return __( 'Matches with notes', 'commerce-event-inspector' );
+			return __( 'Matches with notes', 'lw-commerce-event-inspector' );
 		case 'fail':
-			return __( 'Does not match', 'commerce-event-inspector' );
+			return __( 'Does not match', 'lw-commerce-event-inspector' );
 		case 'missing':
-			return __( 'No purchase event', 'commerce-event-inspector' );
+			return __( 'No purchase event', 'lw-commerce-event-inspector' );
 		default:
-			return __( 'Not observed', 'commerce-event-inspector' );
+			return __( 'Not observed', 'lw-commerce-event-inspector' );
 	}
 }
 
@@ -257,7 +257,7 @@ function cevi_print_badge( $status ) {
  */
 function cevi_print_checks( $verdict ) {
 	if ( 'none' === $verdict['status'] ) {
-		echo '<p class="cevi-muted">' . esc_html__( 'The order confirmation page has not been viewed while recording was on.', 'commerce-event-inspector' ) . '</p>';
+		echo '<p class="cevi-muted">' . esc_html__( 'The order confirmation page has not been viewed while recording was on.', 'lw-commerce-event-inspector' ) . '</p>';
 		return;
 	}
 	$order  = array(
@@ -277,9 +277,9 @@ function cevi_print_checks( $verdict ) {
 		}
 	);
 	$words = array(
-		'ok'   => __( 'OK', 'commerce-event-inspector' ),
-		'warn' => __( 'Note', 'commerce-event-inspector' ),
-		'fail' => __( 'Problem', 'commerce-event-inspector' ),
+		'ok'   => __( 'OK', 'lw-commerce-event-inspector' ),
+		'warn' => __( 'Note', 'lw-commerce-event-inspector' ),
+		'fail' => __( 'Problem', 'lw-commerce-event-inspector' ),
 	);
 	echo '<ul class="cevi-checks">';
 	foreach ( $keys as $k ) {
@@ -349,13 +349,13 @@ function cevi_value_gap( $order ) {
 function cevi_print_gap( $gap, $order, $scale ) {
 	if ( null === $gap['value'] ) {
 		/* translators: %s: value as sent. */
-		echo '<span class="cevi-gap-text cevi-gap-bad">' . esc_html( sprintf( __( 'value "%s" is not a number', 'commerce-event-inspector' ), $gap['raw'] ) ) . '</span>';
+		echo '<span class="cevi-gap-text cevi-gap-bad">' . esc_html( sprintf( __( 'value "%s" is not a number', 'lw-commerce-event-inspector' ), $gap['raw'] ) ) . '</span>';
 		return;
 	}
 	$diff = $gap['value'] - $gap['total'];
 	$pct  = $gap['total'] > 0 ? $diff / $gap['total'] * 100 : 0;
 	if ( abs( $diff ) < 0.011 ) {
-		echo '<span class="cevi-gap-text cevi-gap-ok">' . esc_html__( 'equals the order total', 'commerce-event-inspector' ) . '</span>';
+		echo '<span class="cevi-gap-text cevi-gap-ok">' . esc_html__( 'equals the order total', 'lw-commerce-event-inspector' ) . '</span>';
 		return;
 	}
 	$width = min( 50, abs( $pct ) / max( 1, $scale ) * 50 );
@@ -385,7 +385,7 @@ function cevi_when( $timestamp ) {
  */
 function cevi_print_ring( $count, $labels, $total ) {
 	/* translators: 1: matching, 2: with notes, 3: not matching, 4: without purchase event, 5: not observed. */
-	$share  = sprintf( __( 'Matching: %1$d, with notes: %2$d, not matching: %3$d, without purchase event: %4$d, not observed: %5$d.', 'commerce-event-inspector' ), $count['ok'], $count['warn'], $count['fail'], $count['missing'], $count['none'] );
+	$share  = sprintf( __( 'Matching: %1$d, with notes: %2$d, not matching: %3$d, without purchase event: %4$d, not observed: %5$d.', 'lw-commerce-event-inspector' ), $count['ok'], $count['warn'], $count['fail'], $count['missing'], $count['none'] );
 	$offset = 25;
 	$ok     = $total ? (int) round( $count['ok'] / $total * 100 ) : 0;
 	echo '<figure class="cevi-ring">';
@@ -402,7 +402,7 @@ function cevi_print_ring( $count, $labels, $total ) {
 		$gap  = $total > 1 && $pct < 100 ? min( 0.8, $pct / 3 ) : 0;
 		$tip  = sprintf(
 			/* translators: 1: result, 2: number of orders, 3: share in per cent. */
-			_n( '%1$s: %2$d order (%3$s %%)', '%1$s: %2$d orders (%3$s %%)', $count[ $key ], 'commerce-event-inspector' ),
+			_n( '%1$s: %2$d order (%3$s %%)', '%1$s: %2$d orders (%3$s %%)', $count[ $key ], 'lw-commerce-event-inspector' ),
 			$label,
 			$count[ $key ],
 			number_format_i18n( $pct )
@@ -418,7 +418,7 @@ function cevi_print_ring( $count, $labels, $total ) {
 		$offset -= $pct;
 	}
 	echo '</svg>';
-	echo '<figcaption class="cevi-ring-center" aria-hidden="true"><strong data-cevi-count="' . esc_attr( $ok ) . '" data-cevi-suffix=" %">' . esc_html( number_format_i18n( $ok ) . ' %' ) . '</strong><span>' . esc_html__( 'matching', 'commerce-event-inspector' ) . '</span></figcaption>';
+	echo '<figcaption class="cevi-ring-center" aria-hidden="true"><strong data-cevi-count="' . esc_attr( $ok ) . '" data-cevi-suffix=" %">' . esc_html( number_format_i18n( $ok ) . ' %' ) . '</strong><span>' . esc_html__( 'matching', 'lw-commerce-event-inspector' ) . '</span></figcaption>';
 	echo '</figure>';
 }
 
@@ -469,7 +469,7 @@ function cevi_print_days( $rows, $labels ) {
 			}
 		}
 		/* translators: 1: date, 2: number of orders. */
-		$head  = sprintf( _n( '%1$s: %2$d order', '%1$s: %2$d orders', $sum, 'commerce-event-inspector' ), $date, $sum );
+		$head  = sprintf( _n( '%1$s: %2$d order', '%1$s: %2$d orders', $sum, 'lw-commerce-event-inspector' ), $date, $sum );
 		$label = $head . ( $parts ? ' – ' . implode( ', ', $parts ) : '' );
 		echo '<li>';
 		if ( $sum ) {
@@ -549,12 +549,12 @@ function cevi_print_compare( $order ) {
 		array( 'currency', '' !== $event['currency'] ? $event['currency'] : $missing, $ctx['currency'], '' !== $event['currency'] && $event['currency'] === $ctx['currency'] ),
 		array( 'items', $ev_items, $or_items, $items_ok && $ev_items ),
 	);
-	echo '<details class="cevi-compare"><summary>' . esc_html__( 'Event and order side by side', 'commerce-event-inspector' ) . '</summary>';
-	echo '<table class="cevi-compare-table"><thead><tr><th scope="col"><span class="screen-reader-text">' . esc_html__( 'Field', 'commerce-event-inspector' ) . '</span></th><th scope="col">' . esc_html__( 'purchase event', 'commerce-event-inspector' ) . '</th><th scope="col">' . esc_html__( 'Order', 'commerce-event-inspector' ) . '</th></tr></thead><tbody>';
+	echo '<details class="cevi-compare"><summary>' . esc_html__( 'Event and order side by side', 'lw-commerce-event-inspector' ) . '</summary>';
+	echo '<table class="cevi-compare-table"><thead><tr><th scope="col"><span class="screen-reader-text">' . esc_html__( 'Field', 'lw-commerce-event-inspector' ) . '</span></th><th scope="col">' . esc_html__( 'purchase event', 'lw-commerce-event-inspector' ) . '</th><th scope="col">' . esc_html__( 'Order', 'lw-commerce-event-inspector' ) . '</th></tr></thead><tbody>';
 	foreach ( $rows as $row ) {
 		$state = $row[3] ? 'is-same' : 'is-diff';
 		echo '<tr class="' . esc_attr( $state ) . '"><th scope="row"><code>' . esc_html( $row[0] ) . '</code>';
-		echo '<span class="cevi-compare-mark" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html( $row[3] ? __( 'matches', 'commerce-event-inspector' ) : __( 'differs', 'commerce-event-inspector' ) ) . '</span></th>';
+		echo '<span class="cevi-compare-mark" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html( $row[3] ? __( 'matches', 'lw-commerce-event-inspector' ) : __( 'differs', 'lw-commerce-event-inspector' ) ) . '</span></th>';
 		foreach ( array( $row[1], $row[2] ) as $cell ) {
 			echo '<td>';
 			if ( is_array( $cell ) && $cell ) {
@@ -573,7 +573,7 @@ function cevi_print_compare( $order ) {
 		echo '</tr>';
 	}
 	echo '</tbody></table>';
-	echo '<p class="cevi-muted">' . esc_html__( 'Item prices of the order: unit price including tax. Values within one cent count as equal; other readings of value (without tax or shipping) are named in the checks.', 'commerce-event-inspector' ) . '</p>';
+	echo '<p class="cevi-muted">' . esc_html__( 'Item prices of the order: unit price including tax. Values within one cent count as equal; other readings of value (without tax or shipping) are named in the checks.', 'lw-commerce-event-inspector' ) . '</p>';
 	echo '</details>';
 }
 
@@ -633,46 +633,46 @@ function cevi_admin_page() {
 	$saved  = get_transient( 'cevi_saved_' . get_current_user_id() );
 	delete_transient( 'cevi_saved_' . get_current_user_id() );
 	$labels = array(
-		'ok'      => __( 'Matching', 'commerce-event-inspector' ),
-		'warn'    => __( 'With notes', 'commerce-event-inspector' ),
-		'fail'    => __( 'Not matching', 'commerce-event-inspector' ),
-		'missing' => __( 'Without purchase event', 'commerce-event-inspector' ),
-		'none'    => __( 'Not observed', 'commerce-event-inspector' ),
+		'ok'      => __( 'Matching', 'lw-commerce-event-inspector' ),
+		'warn'    => __( 'With notes', 'lw-commerce-event-inspector' ),
+		'fail'    => __( 'Not matching', 'lw-commerce-event-inspector' ),
+		'missing' => __( 'Without purchase event', 'lw-commerce-event-inspector' ),
+		'none'    => __( 'Not observed', 'lw-commerce-event-inspector' ),
 	);
 	?>
 	<div class="wrap cevi-wrap">
 		<div class="cevi-head">
-			<h1><?php esc_html_e( 'Commerce Event Inspector', 'commerce-event-inspector' ); ?></h1>
+			<h1><?php esc_html_e( 'LW Commerce Event Inspector', 'lw-commerce-event-inspector' ); ?></h1>
 			<?php if ( $settings['record'] ) : ?>
-				<span class="cevi-pill cevi-pill-ok"><span class="cevi-rec" aria-hidden="true"></span><?php esc_html_e( 'Recording on', 'commerce-event-inspector' ); ?></span>
+				<span class="cevi-pill cevi-pill-ok"><span class="cevi-rec" aria-hidden="true"></span><?php esc_html_e( 'Recording on', 'lw-commerce-event-inspector' ); ?></span>
 			<?php else : ?>
-				<span class="cevi-pill"><span class="dashicons dashicons-controls-pause" aria-hidden="true"></span><?php esc_html_e( 'Recording off', 'commerce-event-inspector' ); ?></span>
+				<span class="cevi-pill"><span class="dashicons dashicons-controls-pause" aria-hidden="true"></span><?php esc_html_e( 'Recording off', 'lw-commerce-event-inspector' ); ?></span>
 			<?php endif; ?>
 			<span class="cevi-version"><?php echo esc_html( CEVI_VERSION ); ?></span>
 		</div>
 		<hr class="wp-header-end">
 		<?php if ( $saved ) : ?>
-			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'commerce-event-inspector' ); ?></p></div>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'lw-commerce-event-inspector' ); ?></p></div>
 		<?php endif; ?>
-		<p class="cevi-lead"><?php esc_html_e( 'Do the GA4 e-commerce events of this shop match the real orders? The plugin reads what tracking plugins and tags push to the dataLayer or send with gtag() and compares it with WooCommerce: transaction ID, value, currency and items of each order, and on product, cart and checkout pages the products and prices.', 'commerce-event-inspector' ); ?></p>
+		<p class="cevi-lead"><?php esc_html_e( 'Do the GA4 e-commerce events of this shop match the real orders? The plugin reads what tracking plugins and tags push to the dataLayer or send with gtag() and compares it with WooCommerce: transaction ID, value, currency and items of each order, and on product, cart and checkout pages the products and prices.', 'lw-commerce-event-inspector' ); ?></p>
 
 		<?php if ( ! $settings['since'] ) : ?>
 			<div class="cevi-card cevi-empty-state">
 				<span class="dashicons dashicons-chart-bar" aria-hidden="true"></span>
-				<h2><?php esc_html_e( 'Orders', 'commerce-event-inspector' ); ?></h2>
-				<p><?php esc_html_e( 'Recording has not been switched on yet. The report lists orders placed since then.', 'commerce-event-inspector' ); ?></p>
-				<p class="cevi-muted"><?php esc_html_e( 'Switch on "Check purchase events on the order confirmation page" below and save. The report fills as customers see their order confirmation.', 'commerce-event-inspector' ); ?></p>
+				<h2><?php esc_html_e( 'Orders', 'lw-commerce-event-inspector' ); ?></h2>
+				<p><?php esc_html_e( 'Recording has not been switched on yet. The report lists orders placed since then.', 'lw-commerce-event-inspector' ); ?></p>
+				<p class="cevi-muted"><?php esc_html_e( 'Switch on "Check purchase events on the order confirmation page" below and save. The report fills as customers see their order confirmation.', 'lw-commerce-event-inspector' ); ?></p>
 			</div>
 		<?php else : ?>
 			<?php $total = count( $rows ); ?>
 			<div class="cevi-card">
-				<h2 class="cevi-card-title"><span class="dashicons dashicons-chart-pie" aria-hidden="true"></span><?php esc_html_e( 'Orders', 'commerce-event-inspector' ); ?></h2>
+				<h2 class="cevi-card-title"><span class="dashicons dashicons-chart-pie" aria-hidden="true"></span><?php esc_html_e( 'Orders', 'lw-commerce-event-inspector' ); ?></h2>
 				<p class="cevi-summary">
 					<?php
 					echo wp_kses(
 						sprintf(
 							/* translators: 1: date, 2: number of orders. */
-							esc_html( _n( '%2$d order placed since %1$s or with stored observations.', '%2$d orders placed since %1$s or with stored observations.', $total, 'commerce-event-inspector' ) ),
+							esc_html( _n( '%2$d order placed since %1$s or with stored observations.', '%2$d orders placed since %1$s or with stored observations.', $total, 'lw-commerce-event-inspector' ) ),
 							cevi_when( $settings['since'] ),
 							$total
 						),
@@ -707,8 +707,8 @@ function cevi_admin_page() {
 
 			<?php if ( $rows ) : ?>
 				<div class="cevi-card">
-					<h2 class="cevi-card-title"><span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span><?php esc_html_e( 'Orders per day', 'commerce-event-inspector' ); ?></h2>
-					<p class="cevi-muted"><?php esc_html_e( 'The last 14 days by result. A sudden change shows from which day on the events differ, for example after a plugin update. Selecting a day shows its orders in the list below.', 'commerce-event-inspector' ); ?></p>
+					<h2 class="cevi-card-title"><span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span><?php esc_html_e( 'Orders per day', 'lw-commerce-event-inspector' ); ?></h2>
+					<p class="cevi-muted"><?php esc_html_e( 'The last 14 days by result. A sudden change shows from which day on the events differ, for example after a plugin update. Selecting a day shows its orders in the list below.', 'lw-commerce-event-inspector' ); ?></p>
 					<?php cevi_print_days( $rows, $labels ); ?>
 				</div>
 			<?php endif; ?>
@@ -729,14 +729,14 @@ function cevi_admin_page() {
 			?>
 			<?php if ( $gaps ) : ?>
 				<div class="cevi-card">
-					<h2 class="cevi-card-title"><span class="dashicons dashicons-image-flip-horizontal" aria-hidden="true"></span><?php esc_html_e( 'Purchase value compared with the order total', 'commerce-event-inspector' ); ?></h2>
-					<p class="cevi-muted"><?php esc_html_e( 'Difference: the value parameter of the first purchase event minus the order total including tax and shipping. Bars to the left: the event reports less, to the right: more. Notes such as "without shipping" are in the checks of each order.', 'commerce-event-inspector' ); ?></p>
+					<h2 class="cevi-card-title"><span class="dashicons dashicons-image-flip-horizontal" aria-hidden="true"></span><?php esc_html_e( 'Purchase value compared with the order total', 'lw-commerce-event-inspector' ); ?></h2>
+					<p class="cevi-muted"><?php esc_html_e( 'Difference: the value parameter of the first purchase event minus the order total including tax and shipping. Bars to the left: the event reports less, to the right: more. Notes such as "without shipping" are in the checks of each order.', 'lw-commerce-event-inspector' ); ?></p>
 					<table class="cevi-gaps">
-						<caption class="screen-reader-text"><?php esc_html_e( 'Purchase value compared with the order total', 'commerce-event-inspector' ); ?></caption>
+						<caption class="screen-reader-text"><?php esc_html_e( 'Purchase value compared with the order total', 'lw-commerce-event-inspector' ); ?></caption>
 						<thead><tr>
-							<th scope="col"><?php esc_html_e( 'Order', 'commerce-event-inspector' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Total', 'commerce-event-inspector' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Difference', 'commerce-event-inspector' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Order', 'lw-commerce-event-inspector' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Total', 'lw-commerce-event-inspector' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Difference', 'lw-commerce-event-inspector' ); ?></th>
 						</tr></thead>
 						<tbody>
 						<?php foreach ( array_slice( $gaps, 0, 20 ) as $r ) : ?>
@@ -753,29 +753,29 @@ function cevi_admin_page() {
 
 			<?php if ( $rows ) : ?>
 				<div class="cevi-card cevi-card-flat">
-					<h2 class="cevi-card-title"><span class="dashicons dashicons-list-view" aria-hidden="true"></span><?php esc_html_e( 'All orders', 'commerce-event-inspector' ); ?></h2>
+					<h2 class="cevi-card-title"><span class="dashicons dashicons-list-view" aria-hidden="true"></span><?php esc_html_e( 'All orders', 'lw-commerce-event-inspector' ); ?></h2>
 					<div class="cevi-toolbar" hidden>
 						<div class="cevi-search">
-							<label for="cevi-search"><?php esc_html_e( 'Search orders', 'commerce-event-inspector' ); ?></label>
+							<label for="cevi-search"><?php esc_html_e( 'Search orders', 'lw-commerce-event-inspector' ); ?></label>
 							<span class="cevi-search-field">
 								<span class="dashicons dashicons-search" aria-hidden="true"></span>
-								<input type="search" id="cevi-search" class="regular-text" placeholder="<?php esc_attr_e( 'Order number, product, check …', 'commerce-event-inspector' ); ?>" aria-describedby="cevi-search-key" autocomplete="off">
-								<kbd id="cevi-search-key" title="<?php esc_attr_e( 'Press / to search', 'commerce-event-inspector' ); ?>"><span aria-hidden="true">/</span><span class="screen-reader-text"><?php esc_html_e( 'Press / to search', 'commerce-event-inspector' ); ?></span></kbd>
+								<input type="search" id="cevi-search" class="regular-text" placeholder="<?php esc_attr_e( 'Order number, product, check …', 'lw-commerce-event-inspector' ); ?>" aria-describedby="cevi-search-key" autocomplete="off">
+								<kbd id="cevi-search-key" title="<?php esc_attr_e( 'Press / to search', 'lw-commerce-event-inspector' ); ?>"><span aria-hidden="true">/</span><span class="screen-reader-text"><?php esc_html_e( 'Press / to search', 'lw-commerce-event-inspector' ); ?></span></kbd>
 							</span>
 						</div>
-						<button type="button" class="button cevi-copy" data-cevi-copy-head="<?php echo esc_attr( sprintf( /* translators: 1: site name, 2: date. */ __( 'Commerce Event Inspector – orders with problems or notes (%1$s, %2$s)', 'commerce-event-inspector' ), get_bloginfo( 'name' ), wp_date( get_option( 'date_format' ) ) ) ); ?>"><span class="dashicons dashicons-clipboard" aria-hidden="true"></span><span class="cevi-copy-text"><?php esc_html_e( 'Copy problems as text', 'commerce-event-inspector' ); ?></span></button>
+						<button type="button" class="button cevi-copy" data-cevi-copy-head="<?php echo esc_attr( sprintf( /* translators: 1: site name, 2: date. */ __( 'LW Commerce Event Inspector – orders with problems or notes (%1$s, %2$s)', 'lw-commerce-event-inspector' ), get_bloginfo( 'name' ), wp_date( get_option( 'date_format' ) ) ) ); ?>"><span class="dashicons dashicons-clipboard" aria-hidden="true"></span><span class="cevi-copy-text"><?php esc_html_e( 'Copy problems as text', 'lw-commerce-event-inspector' ); ?></span></button>
 					</div>
 					<p class="cevi-copy-status" role="status" aria-live="polite"></p>
-					<textarea class="cevi-copy-area" readonly hidden aria-label="<?php esc_attr_e( 'Problems as text', 'commerce-event-inspector' ); ?>"></textarea>
-					<p class="cevi-filter-note" hidden><span class="cevi-filter-text" aria-live="polite"></span> <button type="button" class="button-link" data-cevi-filter=""><?php esc_html_e( 'Show all orders', 'commerce-event-inspector' ); ?></button></p>
-					<p class="cevi-no-match" hidden><span class="dashicons dashicons-search" aria-hidden="true"></span> <?php esc_html_e( 'No order matches the search and filters.', 'commerce-event-inspector' ); ?></p>
+					<textarea class="cevi-copy-area" readonly hidden aria-label="<?php esc_attr_e( 'Problems as text', 'lw-commerce-event-inspector' ); ?>"></textarea>
+					<p class="cevi-filter-note" hidden><span class="cevi-filter-text" aria-live="polite"></span> <button type="button" class="button-link" data-cevi-filter=""><?php esc_html_e( 'Show all orders', 'lw-commerce-event-inspector' ); ?></button></p>
+					<p class="cevi-no-match" hidden><span class="dashicons dashicons-search" aria-hidden="true"></span> <?php esc_html_e( 'No order matches the search and filters.', 'lw-commerce-event-inspector' ); ?></p>
 					<div class="cevi-table" id="cevi-orders">
 						<table class="widefat striped">
 							<thead><tr>
-								<th scope="col"><?php esc_html_e( 'Order', 'commerce-event-inspector' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'Total', 'commerce-event-inspector' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'Result', 'commerce-event-inspector' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'Checks', 'commerce-event-inspector' ); ?></th>
+								<th scope="col"><?php esc_html_e( 'Order', 'lw-commerce-event-inspector' ); ?></th>
+								<th scope="col"><?php esc_html_e( 'Total', 'lw-commerce-event-inspector' ); ?></th>
+								<th scope="col"><?php esc_html_e( 'Result', 'lw-commerce-event-inspector' ); ?></th>
+								<th scope="col"><?php esc_html_e( 'Checks', 'lw-commerce-event-inspector' ); ?></th>
 							</tr></thead>
 							<tbody>
 							<?php foreach ( $rows as $row ) : ?>
@@ -783,13 +783,13 @@ function cevi_admin_page() {
 								list( $order, $verdict ) = $row;
 								?>
 								<tr data-status="<?php echo esc_attr( $verdict['status'] ); ?>" data-day="<?php echo esc_attr( $row[3] ); ?>">
-									<td data-label="<?php esc_attr_e( 'Order', 'commerce-event-inspector' ); ?>">
+									<td data-label="<?php esc_attr_e( 'Order', 'lw-commerce-event-inspector' ); ?>">
 										<a class="cevi-order" href="<?php echo esc_url( $order->get_edit_order_url() ); ?>">#<?php echo esc_html( $order->get_order_number() ); ?></a><br>
 										<span class="cevi-muted"><?php echo $order->get_date_created() ? wp_kses( cevi_when( $order->get_date_created()->getTimestamp() ), array( 'span' => array( 'class' => true ) ) ) : ''; ?></span>
 									</td>
-									<td data-label="<?php esc_attr_e( 'Total', 'commerce-event-inspector' ); ?>"><?php echo wp_kses_post( wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) ) ); ?></td>
-									<td data-label="<?php esc_attr_e( 'Result', 'commerce-event-inspector' ); ?>"><?php cevi_print_badge( $verdict['status'] ); ?></td>
-									<td data-label="<?php esc_attr_e( 'Checks', 'commerce-event-inspector' ); ?>"><?php cevi_print_checks( $verdict ); ?><?php cevi_print_compare( $order ); ?></td>
+									<td data-label="<?php esc_attr_e( 'Total', 'lw-commerce-event-inspector' ); ?>"><?php echo wp_kses_post( wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) ) ); ?></td>
+									<td data-label="<?php esc_attr_e( 'Result', 'lw-commerce-event-inspector' ); ?>"><?php cevi_print_badge( $verdict['status'] ); ?></td>
+									<td data-label="<?php esc_attr_e( 'Checks', 'lw-commerce-event-inspector' ); ?>"><?php cevi_print_checks( $verdict ); ?><?php cevi_print_compare( $order ); ?></td>
 								</tr>
 							<?php endforeach; ?>
 							</tbody>
@@ -799,13 +799,13 @@ function cevi_admin_page() {
 			<?php else : ?>
 				<div class="cevi-card cevi-empty-state">
 					<span class="dashicons dashicons-cart" aria-hidden="true"></span>
-					<p><?php esc_html_e( 'No orders yet since recording was switched on. They appear here after the next order.', 'commerce-event-inspector' ); ?></p>
+					<p><?php esc_html_e( 'No orders yet since recording was switched on. They appear here after the next order.', 'lw-commerce-event-inspector' ); ?></p>
 				</div>
 			<?php endif; ?>
 		<?php endif; ?>
 
 		<div class="cevi-card">
-			<h2 class="cevi-card-title"><span class="dashicons dashicons-admin-settings" aria-hidden="true"></span><?php esc_html_e( 'Settings', 'commerce-event-inspector' ); ?></h2>
+			<h2 class="cevi-card-title"><span class="dashicons dashicons-admin-settings" aria-hidden="true"></span><?php esc_html_e( 'Settings', 'lw-commerce-event-inspector' ); ?></h2>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="cevi_save">
 				<?php wp_nonce_field( 'cevi_save' ); ?>
@@ -813,28 +813,28 @@ function cevi_admin_page() {
 					<label class="cevi-switch">
 						<input type="checkbox" role="switch" name="cevi_record" value="1" aria-describedby="cevi-record-help" <?php checked( $settings['record'] ); ?>>
 						<span class="cevi-switch-track" aria-hidden="true"></span>
-						<strong><?php esc_html_e( 'Check purchase events on the order confirmation page', 'commerce-event-inspector' ); ?></strong>
+						<strong><?php esc_html_e( 'Check purchase events on the order confirmation page', 'lw-commerce-event-inspector' ); ?></strong>
 					</label>
 					<details class="cevi-details" id="cevi-record-help">
-						<summary><?php esc_html_e( 'What is stored', 'commerce-event-inspector' ); ?></summary>
-						<p class="cevi-muted"><?php esc_html_e( 'When a customer sees the order confirmation, a small script reads the e-commerce events on that page and sends them to this site, where they are stored with the order. No cookies are set and nothing is sent to other services. Stored per view of the confirmation page: the time, whether a logged-in shop manager viewed it, and for each e-commerce event its name and format, where it was found, transaction ID, value (also as sent), currency and the number, IDs, names, prices and quantities of the items; with it a copy of the order data used for the comparison: order ID and number, status, currency, the item IDs, names, quantities and prices, and the totals.', 'commerce-event-inspector' ); ?></p>
+						<summary><?php esc_html_e( 'What is stored', 'lw-commerce-event-inspector' ); ?></summary>
+						<p class="cevi-muted"><?php esc_html_e( 'When a customer sees the order confirmation, a small script reads the e-commerce events on that page and sends them to this site, where they are stored with the order. No cookies are set and nothing is sent to other services. Stored per view of the confirmation page: the time, whether a logged-in shop manager viewed it, and for each e-commerce event its name and format, where it was found, transaction ID, value (also as sent), currency and the number, IDs, names, prices and quantities of the items; with it a copy of the order data used for the comparison: order ID and number, status, currency, the item IDs, names, quantities and prices, and the totals.', 'lw-commerce-event-inspector' ); ?></p>
 					</details>
 				</div>
 				<div class="cevi-setting">
 					<label class="cevi-switch">
 						<input type="checkbox" role="switch" name="cevi_inspector" value="1" aria-describedby="cevi-inspector-help" <?php checked( $mine ); ?>>
 						<span class="cevi-switch-track" aria-hidden="true"></span>
-						<strong><?php esc_html_e( 'Show the inspector panel in the shop for my account', 'commerce-event-inspector' ); ?></strong>
+						<strong><?php esc_html_e( 'Show the inspector panel in the shop for my account', 'lw-commerce-event-inspector' ); ?></strong>
 					</label>
-					<p class="cevi-muted" id="cevi-inspector-help"><?php esc_html_e( 'While logged in, a panel lists every e-commerce event with its checks. Some tracking plugins skip logged-in shop managers; in that case the panel stays empty.', 'commerce-event-inspector' ); ?></p>
+					<p class="cevi-muted" id="cevi-inspector-help"><?php esc_html_e( 'While logged in, a panel lists every e-commerce event with its checks. Some tracking plugins skip logged-in shop managers; in that case the panel stays empty.', 'lw-commerce-event-inspector' ); ?></p>
 				</div>
-				<?php submit_button( __( 'Save settings', 'commerce-event-inspector' ), 'primary', 'submit', false ); ?>
+				<?php submit_button( __( 'Save settings', 'lw-commerce-event-inspector' ), 'primary', 'submit', false ); ?>
 			</form>
 		</div>
 
 		<div class="cevi-card cevi-limits">
-			<h2 class="cevi-card-title"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span><?php esc_html_e( 'Limits', 'commerce-event-inspector' ); ?></h2>
-			<p><?php esc_html_e( 'The plugin sees what the page pushes to the dataLayer or sends with gtag(), not whether Google Analytics received it. Ad blockers and missing consent can still stop the request. Events sent only from the server, or by a tag inside a Tag Manager container that the page does not push, are not visible. Orders without a viewed confirmation page, such as orders created in the admin, are listed as not observed. The list shows at most the latest 100 orders placed since recording was switched on and the latest 100 orders with stored observations.', 'commerce-event-inspector' ); ?></p>
+			<h2 class="cevi-card-title"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span><?php esc_html_e( 'Limits', 'lw-commerce-event-inspector' ); ?></h2>
+			<p><?php esc_html_e( 'The plugin sees what the page pushes to the dataLayer or sends with gtag(), not whether Google Analytics received it. Ad blockers and missing consent can still stop the request. Events sent only from the server, or by a tag inside a Tag Manager container that the page does not push, are not visible. Orders without a viewed confirmation page, such as orders created in the admin, are listed as not observed. The list shows at most the latest 100 orders placed since recording was switched on and the latest 100 orders with stored observations.', 'lw-commerce-event-inspector' ); ?></p>
 		</div>
 	</div>
 	<?php
@@ -843,7 +843,7 @@ function cevi_admin_page() {
 /** Save the settings. */
 function cevi_handle_save() {
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
-		wp_die( esc_html__( 'You do not have permission to change these settings.', 'commerce-event-inspector' ), 403 );
+		wp_die( esc_html__( 'You do not have permission to change these settings.', 'lw-commerce-event-inspector' ), 403 );
 	}
 	check_admin_referer( 'cevi_save' );
 	$record    = isset( $_POST['cevi_record'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['cevi_record'] ) );
@@ -855,14 +855,14 @@ function cevi_handle_save() {
 		update_user_meta( get_current_user_id(), 'cevi_inspector', 1 );
 	}
 	set_transient( 'cevi_saved_' . get_current_user_id(), 1, MINUTE_IN_SECONDS );
-	wp_safe_redirect( admin_url( 'admin.php?page=commerce-event-inspector' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=lw-commerce-event-inspector' ) );
 	exit;
 }
 
 /** Show the result on the order screen, with or without the order tables. */
 function cevi_meta_boxes() {
 	foreach ( array( 'shop_order', 'woocommerce_page_wc-orders' ) as $screen ) {
-		add_meta_box( 'cevi-order', __( 'GA4 purchase event', 'commerce-event-inspector' ), 'cevi_meta_box', $screen, 'side' );
+		add_meta_box( 'cevi-order', __( 'GA4 purchase event', 'lw-commerce-event-inspector' ), 'cevi_meta_box', $screen, 'side' );
 	}
 }
 
@@ -882,14 +882,14 @@ function cevi_meta_box( $object ) {
 	echo '</p>';
 	$gap = cevi_value_gap( $order );
 	if ( $gap ) {
-		echo '<div class="cevi-gap cevi-gap-box"><span class="cevi-gap-label">' . esc_html__( 'Purchase value compared with the order total', 'commerce-event-inspector' ) . '</span>';
+		echo '<div class="cevi-gap cevi-gap-box"><span class="cevi-gap-label">' . esc_html__( 'Purchase value compared with the order total', 'lw-commerce-event-inspector' ) . '</span>';
 		cevi_print_gap( $gap, $order, 10 );
 		echo '</div>';
 	}
 	cevi_print_checks( $verdict );
 	if ( $verdict['views'] ) {
 		/* translators: %d: number of views. */
-		echo '<p class="cevi-muted">' . esc_html( sprintf( _n( 'Confirmation page viewed %d time while recording.', 'Confirmation page viewed %d times while recording.', $verdict['views'], 'commerce-event-inspector' ), $verdict['views'] ) ) . '</p>';
+		echo '<p class="cevi-muted">' . esc_html( sprintf( _n( 'Confirmation page viewed %d time while recording.', 'Confirmation page viewed %d times while recording.', $verdict['views'], 'lw-commerce-event-inspector' ), $verdict['views'] ) ) . '</p>';
 	}
 }
 
@@ -899,7 +899,7 @@ function cevi_privacy_text() {
 		return;
 	}
 	wp_add_privacy_policy_content(
-		__( 'Commerce Event Inspector', 'commerce-event-inspector' ),
-		'<p>' . esc_html__( 'When checking of purchase events is switched on, the order confirmation page reads the analytics events this site prepares for the order and sends them to this site. They are stored with the order, per view of the confirmation page: the time, whether a logged-in shop manager viewed it, and for each e-commerce event its name and format, where it was found, transaction ID, value (also as sent), currency and the number, IDs, names, prices and quantities of the items; with it a copy of the order data used for the comparison: order ID and number, status, currency, the item IDs, names, quantities and prices, and the totals. No cookies are set and nothing is sent to other services. The data is deleted with the order or when the plugin is uninstalled.', 'commerce-event-inspector' ) . '</p>'
+		__( 'LW Commerce Event Inspector', 'lw-commerce-event-inspector' ),
+		'<p>' . esc_html__( 'When checking of purchase events is switched on, the order confirmation page reads the analytics events this site prepares for the order and sends them to this site. They are stored with the order, per view of the confirmation page: the time, whether a logged-in shop manager viewed it, and for each e-commerce event its name and format, where it was found, transaction ID, value (also as sent), currency and the number, IDs, names, prices and quantities of the items; with it a copy of the order data used for the comparison: order ID and number, status, currency, the item IDs, names, quantities and prices, and the totals. No cookies are set and nothing is sent to other services. The data is deleted with the order or when the plugin is uninstalled.', 'lw-commerce-event-inspector' ) . '</p>'
 	);
 }

@@ -1,5 +1,5 @@
 /**
- * Commerce Event Inspector report.
+ * LW Commerce Event Inspector report.
  * Tiles, ring arcs and day columns filter the order list, the search field narrows it further and marks the hits,
  * "Copy problems as text" puts the problems of the listed orders on the clipboard. Numbers count up once on load.
  * No request is made; without JavaScript all values stay in the HTML and the list shows all orders.

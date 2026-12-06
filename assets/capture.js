@@ -1,4 +1,4 @@
-/* Commerce Event Inspector: reads GA4 e-commerce events from window.dataLayer (gtag() writes there too).
+/* LW Commerce Event Inspector: reads GA4 e-commerce events from window.dataLayer (gtag() writes there too).
  * Order confirmation: sends what it found to this site once, for the comparison with the order.
  * Inspector: shows every event with its checks in a small panel, for the logged-in shop manager only. */
 (function () {
