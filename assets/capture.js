@@ -59,7 +59,9 @@
             tax: num(p.tax),
             shipping: num(p.shipping),
             items: items(p.items, legacy),
-            items_count: Array.isArray(p.items) ? p.items.length : 0
+            items_count: Array.isArray(p.items) ? p.items.length : 0,
+            // Seconds since the page started loading; shows whether an event came late or twice.
+            at: window.performance && performance.now ? Math.round(performance.now() / 100) / 10 : null
         };
     }
 
@@ -146,12 +148,18 @@
 
     // Order confirmation: send once, after the page had time to push its events, or when it is left.
     let sent = false;
-    function send() {
+    let timer = 0;
+    function send(leaving) {
         if (sent || !C.order) {
             return;
         }
         sent = true;
         scan();
+        // Purchase and refund events first: the site keeps the first 20 events of a view.
+        const ordered = found.filter(function (f) { return f.name === 'purchase' || f.name === 'refund'; })
+            .concat(found.filter(function (f) { return f.name !== 'purchase' && f.name !== 'refund'; }))
+            .slice(0, 20);
+        const body = JSON.stringify({order: C.order.id, key: C.order.key, events: ordered});
         // Customers send no cookies. A logged-in shop manager sends the login with a REST nonce,
         // so the site itself can tell that the view was not a customer's.
         const headers = {'Content-Type': 'application/json'};
@@ -160,11 +168,16 @@
         }
         fetch(C.rest, {
             method: 'POST',
-            keepalive: true,
+            // Browsers refuse keepalive requests above 64 KB; large orders are then sent as a normal request.
+            keepalive: body.length < 60000 || !!leaving,
             credentials: C.nonce ? 'same-origin' : 'omit',
             headers: headers,
-            body: JSON.stringify({order: C.order.id, key: C.order.key, events: found.slice(0, 20)})
+            body: body
         }).catch(function () {});
+        if (!C.inspector && timer) {
+            // Nothing else to do on this page for customers.
+            window.clearInterval(timer);
+        }
     }
 
     // ---- Inspector panel ----
@@ -237,10 +250,12 @@
         if (n.has_value && n.value === null) {
             out.push(['fail', n.value_raw ? sprintf(T.valueText, n.value_raw) : T.valueNotNumber]);
         }
+        // On the order confirmation page the order currency counts (currency switchers), elsewhere the shop currency.
+        const currency = (ctx && ctx.currency) || C.currency;
         if (n.has_value && n.currency === '') {
             out.push(['fail', T.noCurrency]);
-        } else if (n.currency !== '' && n.currency !== C.currency) {
-            out.push(['warn', sprintf(T.otherCurrency, n.currency, C.currency)]);
+        } else if (n.currency !== '' && n.currency !== currency) {
+            out.push(['warn', sprintf(T.otherCurrency, n.currency, currency)]);
         }
         if (NEEDS_ITEMS.indexOf(n.name) !== -1) {
             if (!n.items || !n.items.length) {
@@ -292,10 +307,42 @@
 
     let listEl = null;
     let countEl = null;
+    let countSr = null;
+    let liveEl = null;
+    let toolStatus = null;
     // Shown entries of this page; kept for the next page in this tab, because an add_to_cart pushed right before a
     // form submit would otherwise vanish with the reload.
     const shown = [];
     const KEY = 'ceviPrevious';
+    const CLOSED = 'ceviPanelClosed';
+
+    // What was sent, as short lines: shown under "Parameters and items" and copied with the entry.
+    function params(n) {
+        const out = [];
+        if (n.transaction_id !== '') {
+            out.push('transaction_id: ' + n.transaction_id);
+        }
+        if (n.has_value) {
+            out.push('value: ' + (n.value !== null ? String(n.value) : '"' + n.value_raw + '"'));
+        }
+        if (n.currency !== '') {
+            out.push('currency: ' + n.currency);
+        }
+        if (n.tax !== null) {
+            out.push('tax: ' + n.tax);
+        }
+        if (n.shipping !== null) {
+            out.push('shipping: ' + n.shipping);
+        }
+        (n.items || []).slice(0, 30).forEach(function (it) {
+            out.push('• ' + [it.item_id, it.item_name].filter(Boolean).join(' · ') + ' × ' +
+                (it.quantity === null ? '?' : it.quantity) + ' · ' + (it.price === null ? '?' : fmt(it.price)));
+        });
+        if (n.items_count > 30) {
+            out.push('… ' + n.items_count);
+        }
+        return out;
+    }
 
     function entry(rec, target) {
         const li = el('li');
@@ -307,7 +354,32 @@
             ul.appendChild(el('li', 'cevi-' + r[0], r[1]));
         });
         li.appendChild(ul);
+        if (rec.params && rec.params.length) {
+            const box = el('details', 'cevi-params');
+            box.appendChild(el('summary', '', T.params));
+            const pl = el('ul');
+            rec.params.forEach(function (line) {
+                pl.appendChild(el('li', '', line));
+            });
+            box.appendChild(pl);
+            li.appendChild(box);
+        }
         target.insertBefore(li, target.firstChild);
+    }
+
+    // The count badge takes the colour of the worst result on this page.
+    function worst() {
+        let w = 'ok';
+        shown.forEach(function (rec) {
+            rec.lines.forEach(function (l) {
+                if (l[0] === 'fail') {
+                    w = 'fail';
+                } else if (l[0] === 'warn' && w !== 'fail') {
+                    w = 'warn';
+                }
+            });
+        });
+        return w;
     }
 
     function show(n) {
@@ -320,11 +392,23 @@
                 res.pop();
             }
         }
-        const rec = {name: n.name, meta: n.source + (n.list && n.list !== 'dataLayer' ? ' · ' + n.list : '') + (n.value !== null ? ' · ' + fmt(n.value) + ' ' + n.currency : ''), lines: res};
+        const meta = [n.source + (n.list && n.list !== 'dataLayer' ? ' · ' + n.list : '')];
+        if (n.value !== null) {
+            meta.push(fmt(n.value) + ' ' + n.currency);
+        }
+        if (n.at !== null && n.at !== undefined) {
+            meta.push('+' + n.at + ' s');
+        }
+        const rec = {name: n.name, meta: meta.join(' · '), lines: res, params: params(n)};
         shown.push(rec);
         entry(rec, listEl);
         countEl.textContent = String(found.length);
+        countEl.className = 'cevi-count is-' + worst();
+        countSr.textContent = sprintf(T.count, found.length);
         panel.classList.remove('cevi-empty');
+        liveEl.textContent = sprintf(T.announce, n.name,
+            res.filter(function (r) { return r[0] === 'fail'; }).length,
+            res.filter(function (r) { return r[0] === 'warn'; }).length);
     }
 
     function previous(body) {
@@ -342,10 +426,51 @@
         const ol = el('ol', 'cevi-list cevi-prev-list');
         prev.entries.slice(-20).forEach(function (rec) {
             if (rec && typeof rec.name === 'string' && Array.isArray(rec.lines)) {
-                entry({name: rec.name, meta: String(rec.meta || ''), lines: rec.lines.map(function (l) { return [String(l[0]).replace(/[^a-z]/g, ''), String(l[1])]; })}, ol);
+                entry({
+                    name: rec.name,
+                    meta: String(rec.meta || ''),
+                    lines: rec.lines.map(function (l) { return [String(l[0]).replace(/[^a-z]/g, ''), String(l[1])]; }),
+                    params: Array.isArray(rec.params) ? rec.params.map(String) : []
+                }, ol);
             }
         });
         body.appendChild(ol);
+    }
+
+    function asText() {
+        const sign = {ok: '✓', warn: '!', fail: '✗'};
+        const lines = [T.title + ' · ' + window.location.pathname, ''];
+        shown.forEach(function (rec) {
+            lines.push(rec.name + ' (' + rec.meta + ')');
+            rec.lines.forEach(function (l) {
+                lines.push('  ' + (sign[l[0]] || '-') + ' ' + l[1]);
+            });
+            rec.params.forEach(function (p) {
+                lines.push('    ' + p);
+            });
+            lines.push('');
+        });
+        return lines.join('\n').trim() + '\n';
+    }
+
+    function storeClosed(closed) {
+        try {
+            if (closed) {
+                window.localStorage.setItem(CLOSED, '1');
+            } else {
+                window.localStorage.removeItem(CLOSED);
+            }
+        } catch (err) {
+            // Storage blocked: the state then holds for this page only.
+        }
+    }
+
+    function isStoredClosed() {
+        try {
+            return window.localStorage.getItem(CLOSED) === '1';
+        } catch (err) {
+            return false;
+        }
     }
 
     function build() {
@@ -354,13 +479,20 @@
         panel.setAttribute('aria-label', T.title);
         const bar = el('button', 'cevi-bar');
         bar.type = 'button';
-        bar.setAttribute('aria-expanded', 'true');
         bar.appendChild(el('span', '', T.title + ' '));
-        countEl = el('span', 'cevi-count', '0');
+        countEl = el('span', 'cevi-count is-ok', '0');
+        countEl.setAttribute('aria-hidden', 'true');
         bar.appendChild(countEl);
+        countSr = el('span', 'cevi-sr', sprintf(T.count, 0));
+        bar.appendChild(countSr);
+        function setClosed(closed) {
+            panel.classList.toggle('cevi-closed', closed);
+            bar.setAttribute('aria-expanded', closed ? 'false' : 'true');
+        }
         bar.addEventListener('click', function () {
-            const open = panel.classList.toggle('cevi-closed');
-            bar.setAttribute('aria-expanded', open ? 'false' : 'true');
+            const closed = !panel.classList.contains('cevi-closed');
+            setClosed(closed);
+            storeClosed(closed);
         });
         panel.appendChild(bar);
         const body = el('div', 'cevi-body');
@@ -369,11 +501,47 @@
         // A product without variations has one entry; the text then does not mention variations.
         const kind = C.context && C.context.type === 'product' && (C.context.items || []).length < 2 ? 'single' : (C.context ? C.context.type : '');
         body.appendChild(el('p', 'cevi-hint', C.context ? T.context[kind] : T.noContext));
+        const tools = el('div', 'cevi-tools');
+        if (C.report) {
+            const link = el('a', 'cevi-tool', T.openReport);
+            link.href = C.report;
+            tools.appendChild(link);
+        }
+        const copy = el('button', 'cevi-tool', T.copy);
+        copy.type = 'button';
+        toolStatus = el('span', 'cevi-tool-status');
+        toolStatus.setAttribute('role', 'status');
+        copy.addEventListener('click', function () {
+            const text = asText();
+            const fail = function () { toolStatus.textContent = T.copyFail; };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(function () { toolStatus.textContent = T.copied; }, fail);
+            } else {
+                fail();
+            }
+        });
+        tools.appendChild(copy);
+        tools.appendChild(toolStatus);
+        body.appendChild(tools);
         listEl = el('ol', 'cevi-list');
         body.appendChild(listEl);
         body.appendChild(el('p', 'cevi-none', T.none));
         previous(body);
         panel.appendChild(body);
+        liveEl = el('p', 'cevi-sr');
+        liveEl.setAttribute('role', 'status');
+        liveEl.setAttribute('aria-live', 'polite');
+        panel.appendChild(liveEl);
+        panel.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !panel.classList.contains('cevi-closed')) {
+                e.stopPropagation();
+                setClosed(true);
+                storeClosed(true);
+                bar.focus();
+            }
+        });
+        bar.title = T.collapse;
+        setClosed(isStoredClosed());
         document.body.appendChild(panel);
         found.forEach(show);
         window.addEventListener('pagehide', function () {
@@ -394,11 +562,13 @@
         }
     }
     scan();
-    setInterval(scan, 400);
+    timer = window.setInterval(scan, 400);
     if (C.order) {
         window.addEventListener('load', function () {
-            setTimeout(send, 4000);
+            window.setTimeout(send, 4000);
         });
-        window.addEventListener('pagehide', send);
+        window.addEventListener('pagehide', function () {
+            send(true);
+        });
     }
 })();

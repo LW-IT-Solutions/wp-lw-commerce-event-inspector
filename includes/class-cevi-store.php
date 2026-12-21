@@ -49,6 +49,59 @@ class CEVI_Store {
 		update_option( self::SETTINGS, $s, false );
 	}
 
+	/**
+	 * Number of orders that carry stored observations.
+	 *
+	 * @return int
+	 */
+	public static function stored_count() {
+		$index = get_option( self::INDEX );
+		return is_array( $index ) ? count( $index ) : 0;
+	}
+
+	/**
+	 * Delete all stored observations; while recording is on, the report starts a new period from now.
+	 *
+	 * @return int Number of orders whose observations were deleted.
+	 */
+	public static function clear() {
+		$index = get_option( self::INDEX );
+		$n     = 0;
+		foreach ( is_array( $index ) ? $index : array() as $id ) {
+			$order = wc_get_order( (int) $id );
+			if ( $order instanceof WC_Order && self::rows( $order ) ) {
+				$order->delete_meta_data( self::META );
+				$order->save_meta_data();
+				++$n;
+			}
+		}
+		// Orders stored as posts (also the synchronized copies while the order tables are on).
+		delete_metadata( 'post', 0, self::META, '', true );
+		delete_option( self::INDEX );
+		$s = self::settings();
+		if ( $s['record'] ) {
+			$s['since'] = time();
+			update_option( self::SETTINGS, $s, false );
+		}
+		return $n;
+	}
+
+	/**
+	 * Drop a deleted order from the list of orders with observations.
+	 *
+	 * @param int $order_id Order ID.
+	 */
+	public static function forget( $order_id ) {
+		$index = get_option( self::INDEX );
+		if ( ! is_array( $index ) ) {
+			return;
+		}
+		$left = array_values( array_diff( array_map( 'intval', $index ), array( (int) $order_id ) ) );
+		if ( count( $left ) !== count( $index ) ) {
+			update_option( self::INDEX, $left, false );
+		}
+	}
+
 	/** Register the endpoint the order confirmation page reports to. */
 	public static function routes() {
 		register_rest_route(
@@ -310,6 +363,7 @@ class CEVI_Store {
 				'checks'    => array(),
 				'purchases' => 0,
 				'views'     => 0,
+				'time'      => 0,
 			);
 		}
 		// The first view by a customer counts; staff views only when no customer view exists.
@@ -320,6 +374,7 @@ class CEVI_Store {
 				break;
 			}
 		}
+		$time      = isset( $first['time'] ) ? (int) $first['time'] : 0;
 		$purchases = array_values(
 			array_filter(
 				$first['events'],
@@ -328,7 +383,7 @@ class CEVI_Store {
 				}
 			)
 		);
-		$status = isset( $first['order']['status'] ) ? $first['order']['status'] : '';
+		$status    = isset( $first['order']['status'] ) ? $first['order']['status'] : '';
 		if ( ! $purchases && in_array( $status, array( 'failed', 'cancelled', 'pending' ), true ) ) {
 			// Without a completed payment, no purchase is the right result.
 			return array(
@@ -336,6 +391,7 @@ class CEVI_Store {
 				'checks'    => array( array( 'ok', 'no_purchase_unpaid', array( $status ) ) ),
 				'purchases' => 0,
 				'views'     => count( $list ),
+				'time'      => $time,
 			);
 		}
 		if ( ! $purchases ) {
@@ -344,6 +400,7 @@ class CEVI_Store {
 				'checks'    => array( array( 'fail', 'no_purchase', array( implode( ', ', array_unique( wp_list_pluck( $first['events'], 'name' ) ) ) ) ) ),
 				'purchases' => 0,
 				'views'     => count( $list ),
+				'time'      => $time,
 			);
 		}
 		$checks   = CEVI_Context::check_purchase( $purchases[0], $first['order'] );
@@ -372,6 +429,7 @@ class CEVI_Store {
 			'checks'    => $checks,
 			'purchases' => count( $purchases ),
 			'views'     => count( $list ),
+			'time'      => $time,
 		);
 	}
 
@@ -382,8 +440,9 @@ class CEVI_Store {
 	 * @return string
 	 */
 	public static function describe( $check ) {
-		list( , $code, $d ) = $check;
-		$money              = function ( $v ) {
+		$code  = isset( $check[1] ) ? (string) $check[1] : '';
+		$d     = isset( $check[2] ) && is_array( $check[2] ) ? array_values( $check[2] ) + array( '', '', '', '' ) : array( '', '', '', '' );
+		$money = function ( $v ) {
 			return number_format_i18n( (float) $v, 2 );
 		};
 		switch ( $code ) {
@@ -471,9 +530,12 @@ class CEVI_Store {
 			case 'duplicate':
 				/* translators: %d: number of purchase events. */
 				return sprintf( __( 'The purchase event was pushed %d times on one page view; reports may count the order more than once.', 'lw-commerce-event-inspector' ), $d[0] );
-			default:
+			case 'again':
 				/* translators: %d: number of further views. */
-				return sprintf( _n( 'A later view of the confirmation page pushed purchase again (%d time).', 'Later views of the confirmation page pushed purchase again (%d times).', $d[0], 'lw-commerce-event-inspector' ), $d[0] );
+				return sprintf( _n( 'A later view of the confirmation page pushed purchase again (%d time).', 'Later views of the confirmation page pushed purchase again (%d times).', (int) $d[0], 'lw-commerce-event-inspector' ), (int) $d[0] );
+			default:
+				// A check stored by a later version: its code is shown instead of a sentence.
+				return (string) $code;
 		}
 	}
 }

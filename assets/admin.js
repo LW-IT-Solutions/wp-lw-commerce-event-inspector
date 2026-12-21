@@ -1,7 +1,8 @@
 /**
  * LW Commerce Event Inspector report.
  * Tiles, ring arcs and day columns filter the order list, the search field narrows it further and marks the hits,
- * "Copy problems as text" puts the problems of the listed orders on the clipboard. Numbers count up once on load.
+ * "Copy problems as text" puts the problems of the listed orders on the clipboard, the CSV button saves them as a file.
+ * Numbers count up once on load. Deleting stored observations asks in a dialog first.
  * No request is made; without JavaScript all values stay in the HTML and the list shows all orders.
  */
 (function () {
@@ -21,6 +22,8 @@
     const noMatch = wrap.querySelector('.cevi-no-match');
     const search = document.getElementById('cevi-search');
     const state = { status: '', statusLabel: '', day: '', dayLabel: '', q: '' };
+    const live = wrap.querySelector('.cevi-live');
+    wrap.classList.add('cevi-js');
 
     /* Count up: tiles and the share in the ring, once, from 0 to the value in the HTML. */
     function countUp(el) {
@@ -200,10 +203,15 @@
         if (q && T.search) {
             parts.push(T.search.replace('%s', state.q.trim()));
         }
+        const summary = parts.length && T.shown ?
+            T.shown.replace('%1$d', String(shown)).replace('%2$d', String(rows.length)) + ' ' + (T.filter ? T.filter.replace('%s', parts.join(', ')) : '') : '';
         if (note && noteText) {
             note.hidden = !parts.length;
-            noteText.textContent = parts.length && T.shown ?
-                T.shown.replace('%1$d', String(shown)).replace('%2$d', String(rows.length)) + ' ' + (T.filter ? T.filter.replace('%s', parts.join(', ')) : '') : '';
+            noteText.textContent = summary;
+        }
+        // Announced by a region that is always present; a region that appears with its text is often not read.
+        if (live) {
+            live.textContent = summary || (T.shown ? T.shown.replace('%1$d', String(shown)).replace('%2$d', String(rows.length)) : '');
         }
         if (noMatch) {
             noMatch.hidden = shown > 0;
@@ -345,4 +353,173 @@
             }
         });
     }
+    /* Links from the value chart (and the order screen) jump to the order in the list; filters that hide it are reset. */
+    function jump(id, smooth) {
+        const row = document.getElementById(id);
+        if (!row || !row.matches('#cevi-orders tr')) {
+            return;
+        }
+        if (row.hidden) {
+            state.status = state.statusLabel = state.day = state.dayLabel = state.q = '';
+            if (search) {
+                search.value = '';
+            }
+            apply();
+        }
+        row.classList.remove('is-target');
+        void row.offsetWidth;
+        row.classList.add('is-target');
+        row.scrollIntoView({ block: 'center', behavior: smooth && !still ? 'smooth' : 'auto' });
+        const link = row.querySelector('.cevi-order');
+        if (link) {
+            link.focus({ preventScroll: true });
+        }
+    }
+    all('.cevi-jump', wrap).forEach(function (a) {
+        a.addEventListener('click', function (e) {
+            const id = (a.getAttribute('href') || '').slice(1);
+            if (document.getElementById(id)) {
+                e.preventDefault();
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', '#' + id);
+                }
+                jump(id, true);
+            }
+        });
+    });
+    if (/^#cevi-order-\d+$/.test(window.location.hash)) {
+        jump(window.location.hash.slice(1), false);
+    }
+
+    /* CSV of the listed orders, built from the table; cells that start like a formula are prefixed with ' (spreadsheet safety). */
+    const csv = wrap.querySelector('.cevi-csv');
+    function cell(v) {
+        let t = String(v).replace(/\s+/g, ' ').trim();
+        if (/^[=+\-@\t\r]/.test(t)) {
+            t = "'" + t;
+        }
+        return '"' + t.replace(/"/g, '""') + '"';
+    }
+    function textOf(el) {
+        if (!el) {
+            return '';
+        }
+        const c = el.cloneNode(true);
+        all('.screen-reader-text, .cevi-compare', c).forEach(function (s) { s.parentNode.removeChild(s); });
+        return c.textContent;
+    }
+    if (csv) {
+        csv.addEventListener('click', function () {
+            let head = [];
+            try {
+                head = JSON.parse(csv.getAttribute('data-cevi-csv-head') || '[]');
+            } catch (err) {
+                head = [];
+            }
+            const lines = [head.map(cell).join(',')];
+            rows.forEach(function (row) {
+                if (row.hidden) {
+                    return;
+                }
+                const checksList = all('.cevi-checks li', row).map(function (li) { return textOf(li).trim(); }).join(' | ');
+                lines.push([
+                    textOf(row.querySelector('.cevi-order')),
+                    textOf(row.querySelector('.cevi-date')),
+                    textOf(row.querySelector('.cevi-total')),
+                    textOf(row.querySelector('.cevi-badge')),
+                    checksList || textOf(row.querySelector('td:last-child p'))
+                ].map(cell).join(','));
+            });
+            const blob = new Blob(['\ufeff' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = csv.getAttribute('data-cevi-csv-name') || 'event-inspector.csv';
+            document.body.appendChild(a);
+            a.click();
+            window.setTimeout(function () {
+                URL.revokeObjectURL(a.href);
+                a.parentNode.removeChild(a);
+            }, 0);
+        });
+    }
+
+    /* Dialog before deleting stored observations: focus stays inside, Escape and Cancel close it, focus returns. */
+    all('form[data-cevi-dialog]', wrap).forEach(function (form) {
+        const dialog = document.getElementById(form.getAttribute('data-cevi-dialog'));
+        const box = dialog ? dialog.querySelector('[role="dialog"]') : null;
+        const confirmField = form.querySelector('input[name="cevi_confirm"]');
+        if (!dialog || !box) {
+            return;
+        }
+        // With the dialog, the checkbox for browsers without JavaScript is not needed (and hidden).
+        if (confirmField) {
+            confirmField.required = false;
+        }
+        let opener = null;
+        let confirmed = false;
+        function focusables() {
+            return all('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', box).filter(function (el) {
+                return !el.disabled && el.offsetParent !== null;
+            });
+        }
+        function close() {
+            dialog.hidden = true;
+            document.body.classList.remove('cevi-modal-open');
+            if (opener) {
+                opener.focus();
+            }
+        }
+        function open(from) {
+            opener = from;
+            dialog.hidden = false;
+            document.body.classList.add('cevi-modal-open');
+            const cancel = box.querySelector('[data-cevi-close]');
+            (cancel || focusables()[0]).focus();
+        }
+        form.addEventListener('submit', function (e) {
+            if (confirmed) {
+                return;
+            }
+            e.preventDefault();
+            open(form.querySelector('[type="submit"]'));
+        });
+        all('[data-cevi-close]', dialog).forEach(function (b) {
+            b.addEventListener('click', close);
+        });
+        const ok = box.querySelector('[data-cevi-confirm]');
+        if (ok) {
+            ok.addEventListener('click', function () {
+                confirmed = true;
+                if (confirmField) {
+                    confirmField.checked = true;
+                }
+                ok.disabled = true;
+                HTMLFormElement.prototype.submit.call(form);
+            });
+        }
+        dialog.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                close();
+                return;
+            }
+            if (e.key !== 'Tab') {
+                return;
+            }
+            const f = focusables();
+            if (!f.length) {
+                return;
+            }
+            const first = f[0];
+            const last = f[f.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        });
+    });
 }());

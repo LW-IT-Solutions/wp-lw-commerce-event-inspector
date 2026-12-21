@@ -51,7 +51,13 @@ function cevi_uninstall_site() {
 }
 
 if ( is_multisite() ) {
-	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $cevi_site_id ) {
+	$cevi_sites = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	);
+	foreach ( $cevi_sites as $cevi_site_id ) {
 		switch_to_blog( (int) $cevi_site_id );
 		cevi_uninstall_site();
 		restore_current_blog();

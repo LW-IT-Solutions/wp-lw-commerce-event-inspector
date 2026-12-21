@@ -2,10 +2,10 @@
 .cevi-wrap {
 	--cevi-accent: var(--wp-admin-theme-color, #2271b1);
 	--cevi-ok: #00a32a;
-	--cevi-warn: #dba617;
+	--cevi-warn: #b88800;
 	--cevi-fail: #d63638;
 	--cevi-missing: #b32d2e;
-	--cevi-none: #a7aaad;
+	--cevi-none: #8c8f94;
 	max-width: 1200px;
 }
 
@@ -612,3 +612,134 @@ mark.cevi-hit { padding: 0 1px; border-radius: 2px; background: #fcf0a8; color: 
 .cevi-hatch-a { fill: var(--cevi-missing); }
 .cevi-hatch-b { fill: #e07b7c; }
 .cevi-nowrap { white-space: nowrap; }
+
+/* 0.5.0: getting started, paused recording, stored observations, dialog, order list column */
+.cevi-steps {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px;
+	margin: 12px 0 16px;
+	padding: 0;
+	list-style: none;
+	counter-reset: cevi-step;
+}
+
+.cevi-steps li {
+	position: relative;
+	margin: 0;
+	padding: 12px 12px 12px 48px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #f6f7f7;
+	counter-increment: cevi-step;
+}
+
+.cevi-steps li::before {
+	content: counter(cevi-step);
+	position: absolute;
+	left: 12px;
+	top: 12px;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: #dcdcde;
+	color: #1d2327;
+	font-weight: 600;
+	line-height: 26px;
+	text-align: center;
+}
+
+.cevi-steps li.is-current { border-color: var(--cevi-accent); background: #fff; }
+.cevi-steps li.is-current::before { background: var(--cevi-accent); color: #fff; }
+.cevi-steps strong { display: block; margin-bottom: 2px; }
+.cevi-steps span { color: #50575e; }
+
+.cevi-start-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 8px; }
+
+.cevi-paused {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin: 0 0 12px;
+	padding: 8px 12px;
+	border-left: 4px solid var(--cevi-warn);
+	border-radius: 4px;
+	background: #fcf9e8;
+}
+
+.cevi-paused p { display: flex; align-items: center; gap: 6px; margin: 0; }
+.cevi-paused form { margin: 0; }
+
+.cevi-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cevi-csv.button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.cevi-csv .dashicons { width: 18px; height: 18px; font-size: 18px; line-height: 1; }
+
+.cevi-stored h3 { margin: 0 0 4px; font-size: 1em; }
+.cevi-stored .cevi-muted { margin: 0 0 10px; }
+.cevi-stored form { margin: 0; }
+.cevi-js .cevi-confirm-field { display: none; }
+.cevi-confirm-field { margin: 0 0 8px; }
+
+.cevi-danger-link.button { display: inline-flex; align-items: center; gap: 4px; border-color: #b32d2e; color: #b32d2e; }
+.cevi-danger-link.button:hover:not(:disabled),
+.cevi-danger-link.button:focus { border-color: #8a2424; background: #fcf0f1; color: #8a2424; }
+.cevi-danger-link .dashicons { width: 18px; height: 18px; font-size: 18px; line-height: 1; }
+
+.cevi-modal { position: fixed; inset: 0; z-index: 100100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.cevi-modal[hidden] { display: none; }
+.cevi-modal-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+.cevi-modal-box {
+	position: relative;
+	width: 100%;
+	max-width: 480px;
+	max-height: calc(100vh - 32px);
+	overflow-y: auto;
+	padding: 20px 24px;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, .3);
+}
+
+.cevi-modal-box h2 { margin: 0 0 8px; font-size: 1.3em; }
+.cevi-modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.cevi-modal-actions .button { min-height: 36px; }
+.cevi-danger.button-primary { border-color: #b32d2e; background: #b32d2e; }
+.cevi-danger.button-primary:hover,
+.cevi-danger.button-primary:focus { border-color: #8a2424; background: #8a2424; }
+body.cevi-modal-open { overflow: hidden; }
+
+.cevi-table tr.is-target td { animation: cevi-target 2.4s ease-out; }
+
+@keyframes cevi-target {
+	0%, 40% { background: #f0f6fc; box-shadow: inset 0 0 0 9999px rgba(34, 113, 177, .08); }
+	100% { background: transparent; }
+}
+
+/* Order screen box: narrow column */
+.cevi-meta .cevi-checks li { margin-bottom: 4px; }
+.cevi-meta .cevi-compare-table { font-size: 11px; }
+.cevi-meta .cevi-compare-table th,
+.cevi-meta .cevi-compare-table td { padding: 4px 4px; }
+.cevi-meta .cevi-compare-table tbody th { white-space: normal; }
+
+/* Order list column */
+.column-cevi_purchase { width: 12ch; }
+.cevi-dash { color: #646970; }
+
+/* Help tab */
+.cevi-help-results dt { margin-top: 8px; font-weight: 600; }
+.cevi-help-results dd { margin: 2px 0 0 0; }
+
+@media screen and (max-width: 782px) {
+	.cevi-actions,
+	.cevi-actions .button { width: 100%; }
+	.cevi-csv.button { justify-content: center; min-height: 40px; }
+	.cevi-modal-actions .button { flex: 1 1 auto; min-height: 40px; }
+	.cevi-steps { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cevi-table tr.is-target td { animation: none; background: #f0f6fc; }
+}
