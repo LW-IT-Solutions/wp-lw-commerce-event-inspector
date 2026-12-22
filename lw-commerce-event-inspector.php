@@ -252,7 +252,7 @@ function cevi_help_tabs() {
 	foreach (
 		array(
 			'ok'      => __( 'The purchase event matches the order in transaction_id, value, currency and items. An order without a completed payment and without purchase event also counts as matching.', 'lw-commerce-event-inspector' ),
-			'warn'    => __( 'The purchase event matches, with remarks: for example a value without shipping or tax, an item price without tax, or a view by a shop manager only.', 'lw-commerce-event-inspector' ),
+			'warn'    => __( 'The purchase event matches in transaction_id, value and currency, with remarks: for example a missing item, a different quantity or item price, or a view by a shop manager only.', 'lw-commerce-event-inspector' ),
 			'fail'    => __( 'At least one check failed: for example a wrong transaction_id, value or currency, missing items, or purchase pushed more than once.', 'lw-commerce-event-inspector' ),
 			'missing' => __( 'The order confirmation page was viewed while recording was on, but no purchase event was pushed.', 'lw-commerce-event-inspector' ),
 			'none'    => __( 'Nobody viewed the order confirmation page while recording was on, for example for orders created in the admin.', 'lw-commerce-event-inspector' ),
