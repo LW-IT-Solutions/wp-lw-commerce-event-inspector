@@ -112,6 +112,13 @@
     });
 
     /* Search hits are marked in each cell; the original markup is restored before every new search. */
+    // Fixed labels that every order has are not searched: headings of the comparison, its note, words for screen readers.
+    const LABELS = '.screen-reader-text, summary, .cevi-compare th, .cevi-compare .cevi-muted';
+    const content = rows.map(function (row) {
+        const c = row.cloneNode(true);
+        all(LABELS, c).forEach(function (s) { s.parentNode.removeChild(s); });
+        return c.textContent.toLowerCase();
+    });
     const cells = [];
     rows.forEach(function (row) {
         all('td', row).forEach(function (td) {
@@ -123,7 +130,7 @@
         const hits = [];
         let n;
         while ((n = walker.nextNode())) {
-            if (n.parentNode.closest('.screen-reader-text, summary')) {
+            if (n.parentNode.closest(LABELS)) {
                 continue;
             }
             if (n.nodeValue.toLowerCase().indexOf(q) !== -1) {
@@ -164,10 +171,10 @@
             }
         });
         let shown = 0;
-        rows.forEach(function (row) {
+        rows.forEach(function (row, i) {
             const on = (!state.status || row.getAttribute('data-status') === state.status) &&
                 (!state.day || row.getAttribute('data-day') === state.day) &&
-                (!q || row.textContent.toLowerCase().indexOf(q) !== -1);
+                (!q || content[i].indexOf(q) !== -1);
             row.hidden = !on;
             shown += on ? 1 : 0;
         });

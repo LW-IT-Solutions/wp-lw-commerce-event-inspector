@@ -40,18 +40,18 @@ class CEVI_Context {
 	}
 
 	/**
-	 * Comparison data for a product page, with all variations.
+	 * Comparison data for a product page, with all variations or the products of a group.
 	 *
 	 * @param WC_Product $product Product.
 	 * @return array
 	 */
 	public static function product( $product ) {
 		$all = array( $product );
-		if ( $product->is_type( 'variable' ) ) {
+		if ( $product->is_type( array( 'variable', 'grouped' ) ) ) {
 			foreach ( $product->get_children() as $child ) {
-				$variation = wc_get_product( $child );
-				if ( $variation ) {
-					$all[] = $variation;
+				$part = wc_get_product( $child );
+				if ( $part ) {
+					$all[] = $part;
 				}
 			}
 		}
@@ -230,10 +230,19 @@ class CEVI_Context {
 		$used = array();
 		foreach ( $event['items'] as $item ) {
 			$label = '' !== $item['item_id'] ? $item['item_id'] : ( '' !== $item['item_name'] ? $item['item_name'] : '?' );
-			$hit   = null;
+			// GA4 counts an item without quantity as one.
+			$qty  = null === $item['quantity'] ? 1.0 : (float) $item['quantity'];
+			$hit  = null;
+			$best = -1;
 			foreach ( $ctx['items'] as $k => $line ) {
-				if ( null === $hit && ( ( '' !== $item['item_id'] && in_array( $item['item_id'], $line['ids'], true ) ) || ( '' === $item['item_id'] && '' !== $item['item_name'] && $item['item_name'] === $line['name'] ) ) ) {
-					$hit = $k;
+				if ( ! ( ( '' !== $item['item_id'] && in_array( $item['item_id'], $line['ids'], true ) ) || ( '' === $item['item_id'] && '' !== $item['item_name'] && $item['item_name'] === $line['name'] ) ) ) {
+					continue;
+				}
+				// The same product can be in several lines: a line not matched yet comes first, then the same quantity.
+				$score = ( in_array( $k, $used, true ) ? 0 : 2 ) + ( (float) $line['qty'] === $qty ? 1 : 0 );
+				if ( $score > $best ) {
+					$hit  = $k;
+					$best = $score;
 				}
 			}
 			if ( null === $hit ) {
@@ -242,8 +251,8 @@ class CEVI_Context {
 			}
 			$used[] = $hit;
 			$line   = $ctx['items'][ $hit ];
-			if ( null !== $item['quantity'] && (float) $item['quantity'] !== (float) $line['qty'] ) {
-				$out[] = array( 'warn', 'item_qty', array( $label, $item['quantity'], $line['qty'] ) );
+			if ( (float) $line['qty'] !== $qty ) {
+				$out[] = array( 'warn', 'item_qty', array( $label, $qty, $line['qty'] ) );
 			}
 			if ( null === $item['price'] ) {
 				$out[] = array( 'warn', 'item_no_price', array( $label ) );

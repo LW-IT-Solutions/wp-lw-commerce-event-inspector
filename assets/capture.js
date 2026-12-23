@@ -13,6 +13,13 @@
         'view_promotion', 'select_promotion'];
     const NEEDS_ITEMS = ['view_item_list', 'select_item', 'view_item', 'add_to_wishlist', 'add_to_cart', 'remove_from_cart',
         'view_cart', 'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase'];
+    // Events that describe the whole product, cart or order of the page. Others, such as a list of recommendations or
+    // one item removed from the cart, name different items on purpose and are checked against the GA4 rules only.
+    const COMPARED = {
+        product: ['view_item', 'add_to_cart', 'add_to_wishlist'],
+        cart: ['view_cart', 'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase'],
+        order: ['purchase']
+    };
     const found = [];
     let panel = null;
 
@@ -154,6 +161,8 @@
             return;
         }
         sent = true;
+        // Look for new array names once more, also when the page is left early.
+        lastNames = 0;
         scan();
         // Purchase and refund events first: the site keeps the first 20 events of a view.
         const ordered = found.filter(function (f) { return f.name === 'purchase' || f.name === 'refund'; })
@@ -201,10 +210,18 @@
     function itemChecks(n, ctx, out) {
         const used = [];
         (n.items || []).forEach(function (it) {
+            // GA4 counts an item without quantity as one.
+            const qty = it.quantity === null ? 1 : it.quantity;
             let hit = null;
+            let best = -1;
             ctx.items.forEach(function (c, k) {
-                if (hit === null && ((it.item_id !== '' && c.ids.indexOf(it.item_id) !== -1) || (it.item_id === '' && it.item_name !== '' && it.item_name === c.name))) {
-                    hit = k;
+                if ((it.item_id !== '' && c.ids.indexOf(it.item_id) !== -1) || (it.item_id === '' && it.item_name !== '' && it.item_name === c.name)) {
+                    // The same product can be in several lines: a line not matched yet comes first, then the same quantity.
+                    const score = (used.indexOf(k) === -1 ? 2 : 0) + (c.qty === qty ? 1 : 0);
+                    if (score > best) {
+                        hit = k;
+                        best = score;
+                    }
                 }
             });
             const label = it.item_id || it.item_name || '?';
@@ -214,8 +231,8 @@
             }
             used.push(hit);
             const c = ctx.items[hit];
-            if (c.qty !== undefined && it.quantity !== null && it.quantity !== c.qty) {
-                out.push(['warn', sprintf(T.itemQty, label, it.quantity, c.qty)]);
+            if (c.qty !== undefined && qty !== c.qty) {
+                out.push(['warn', sprintf(T.itemQty, label, qty, c.qty)]);
             }
             if (it.price === null) {
                 out.push(['warn', sprintf(T.itemNoPrice, label)]);
@@ -271,10 +288,11 @@
                 });
             }
         }
-        if (ctx && n.items && n.items.length && (ctx.type !== 'product' || ['view_item', 'add_to_cart', 'add_to_wishlist'].indexOf(n.name) !== -1)) {
+        const compared = !!ctx && COMPARED[ctx.type].indexOf(n.name) !== -1;
+        if (compared && n.items && n.items.length) {
             itemChecks(n, ctx, out);
         }
-        if (ctx && ctx.values && n.value !== null && ['view_cart', 'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase'].indexOf(n.name) !== -1) {
+        if (compared && ctx.values && n.value !== null) {
             let match = '';
             Object.keys(ctx.values).forEach(function (k) {
                 if (!match && close(n.value, ctx.values[k])) {
@@ -564,9 +582,15 @@
     scan();
     timer = window.setInterval(scan, 400);
     if (C.order) {
-        window.addEventListener('load', function () {
+        const wait = function () {
             window.setTimeout(send, 4000);
-        });
+        };
+        // An optimization plugin may run this script only after the page has loaded.
+        if (document.readyState === 'complete') {
+            wait();
+        } else {
+            window.addEventListener('load', wait);
+        }
         window.addEventListener('pagehide', function () {
             send(true);
         });

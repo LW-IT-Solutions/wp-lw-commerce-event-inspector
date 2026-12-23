@@ -66,9 +66,42 @@ class CEVI_Store {
 	 */
 	public static function clear() {
 		$index = get_option( self::INDEX );
-		$n     = 0;
-		foreach ( is_array( $index ) ? $index : array() as $id ) {
-			$order = wc_get_order( (int) $id );
+		$ids   = is_array( $index ) ? $index : array();
+		// Two orders confirmed at the same moment can overwrite each other's entry in the list, so look at the orders too.
+		$status = array_merge( array_keys( wc_get_order_statuses() ), array( 'trash' ) );
+		$stored = array(
+			array(
+				'key'     => self::META,
+				'compare' => 'EXISTS',
+			),
+		);
+		if ( \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ) {
+			$more = wc_get_orders(
+				array(
+					'type'       => 'shop_order',
+					'status'     => $status,
+					'limit'      => -1,
+					'return'     => 'ids',
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Runs once, when a shop manager deletes all observations; the meta key is indexed.
+					'meta_query' => $stored,
+				)
+			);
+		} else {
+			$more = get_posts(
+				array(
+					'post_type'   => 'shop_order',
+					'post_status' => $status,
+					'numberposts' => -1,
+					'fields'      => 'ids',
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Runs once, when a shop manager deletes all observations; the meta key is indexed.
+					'meta_query'  => $stored,
+				)
+			);
+		}
+		$ids = array_merge( $ids, $more );
+		$n   = 0;
+		foreach ( array_unique( array_map( 'intval', $ids ) ) as $id ) {
+			$order = wc_get_order( $id );
 			if ( $order instanceof WC_Order && self::rows( $order ) ) {
 				$order->delete_meta_data( self::META );
 				$order->save_meta_data();

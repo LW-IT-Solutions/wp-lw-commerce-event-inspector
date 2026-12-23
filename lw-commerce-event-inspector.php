@@ -12,7 +12,7 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: lw-commerce-event-inspector
  * WC requires at least: 8.0
- * WC tested up to: 11.3
+ * WC tested up to: 11.4
  *
  * @package CommerceEventInspector
  */
@@ -292,10 +292,12 @@ function cevi_help_tabs() {
  */
 function cevi_admin_assets( $hook ) {
 	$screen = get_current_screen();
-	if ( 'woocommerce_page_lw-commerce-event-inspector' === $hook || ( $screen && in_array( $screen->id, array_merge( cevi_order_screens(), array( 'edit-shop_order' ) ), true ) ) ) {
+	// The name of the report screen contains the menu title of WooCommerce, which some languages translate.
+	$report = get_plugin_page_hookname( 'lw-commerce-event-inspector', 'woocommerce' );
+	if ( $report === $hook || ( $screen && in_array( $screen->id, array_merge( cevi_order_screens(), array( 'edit-shop_order' ) ), true ) ) ) {
 		wp_enqueue_style( 'cevi-admin', plugins_url( 'assets/admin.css', CEVI_FILE ), array( 'dashicons' ), CEVI_VERSION );
 	}
-	if ( 'woocommerce_page_lw-commerce-event-inspector' === $hook ) {
+	if ( $report === $hook ) {
 		wp_enqueue_script( 'cevi-admin', plugins_url( 'assets/admin.js', CEVI_FILE ), array(), CEVI_VERSION, true );
 		wp_localize_script(
 			'cevi-admin',
@@ -425,7 +427,8 @@ function cevi_value_gap( $order ) {
 	foreach ( (array) $first['events'] as $event ) {
 		if ( isset( $event['name'] ) && 'purchase' === $event['name'] ) {
 			return array(
-				'total' => (float) $order->get_total(),
+				// The total at the time of the view, like the checks; the order may have been edited since.
+				'total' => isset( $first['order']['values']['total'] ) ? (float) $first['order']['values']['total'] : (float) $order->get_total(),
 				'value' => isset( $event['value'] ) && is_numeric( $event['value'] ) ? (float) $event['value'] : null,
 				'raw'   => isset( $event['value_raw'] ) ? (string) $event['value_raw'] : '',
 			);
@@ -690,6 +693,8 @@ function cevi_report_rows() {
 		$orders = wc_get_orders(
 			array(
 				'type'         => 'shop_order',
+				// Not the drafts the checkout block keeps for customers who have not ordered yet.
+				'status'       => array_values( array_diff( array_keys( wc_get_order_statuses() ), array( 'wc-checkout-draft' ) ) ),
 				'limit'        => 100,
 				'orderby'      => 'date',
 				'order'        => 'DESC',
@@ -706,7 +711,7 @@ function cevi_report_rows() {
 		$index = get_option( CEVI_Store::INDEX );
 		foreach ( array_slice( array_reverse( is_array( $index ) ? $index : array() ), 0, 100 ) as $id ) {
 			$order = in_array( (int) $id, $seen, true ) ? false : wc_get_order( (int) $id );
-			if ( $order instanceof WC_Order ) {
+			if ( $order instanceof WC_Order && 'trash' !== $order->get_status() ) {
 				$orders[] = $order;
 			}
 		}
@@ -936,7 +941,7 @@ function cevi_admin_page() {
 						<?php foreach ( array_slice( $gaps, 0, 20 ) as $r ) : ?>
 							<tr>
 								<th scope="row"><a href="<?php echo esc_url( '#cevi-order-' . $r[0]->get_id() ); ?>" class="cevi-jump">#<?php echo esc_html( $r[0]->get_order_number() ); ?></a></th>
-								<td><?php echo wp_kses_post( wc_price( $r[0]->get_total(), array( 'currency' => $r[0]->get_currency() ) ) ); ?></td>
+								<td><?php echo wp_kses_post( wc_price( $r[2]['total'], array( 'currency' => $r[0]->get_currency() ) ) ); ?></td>
 								<td class="cevi-gap"><?php cevi_print_gap( $r[2], $r[0], $scale ); ?></td>
 							</tr>
 						<?php endforeach; ?>
